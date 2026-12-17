@@ -1,0 +1,559 @@
+@font-face {
+  font-family: Fira;
+  src: url(FiraMono-Medium.ttf);
+}
+@font-face {
+  font-family: Barlow;
+  src: url(BarlowSemiCondensed-Regular.ttf);
+}
+@font-face {
+  font-family: Barlow;
+  src: url(BarlowSemiCondensed-SemiBold.ttf);
+  font-weight: 600;
+}
+@font-face {
+  font-family: Barlow;
+  src: url(BarlowSemiCondensed-Italic.ttf);
+  font-style: italic;
+}
+:root {
+  color-scheme: light;
+  --paper: #dce6ee;
+  --ink: #00374c;
+  --blue: #006c96;
+  --muted: #97aec0;
+  --red: #c51c1e;
+  --light: #f5f5ee;
+  --yellow: #ffeb19;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    20px Fira,
+    monospace;
+  --scale: 1;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: var(--blue);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  padding: 2px 8px;
+}
+button:disabled {
+  color: var(--muted);
+  border-color: var(--muted);
+  cursor: default;
+}
+button:hover:enabled,
+button:focus-visible,
+button[aria-pressed='true'],
+select option:checked {
+  background: var(--blue);
+  color: var(--paper);
+}
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  font-weight: 400;
+}
+h1 {
+  font-size: 28px;
+  color: var(--red);
+}
+h2 {
+  font-size: 22px;
+  color: var(--blue);
+}
+#menu {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+}
+.page {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1040px;
+  height: 770px;
+  transform: translate(-50%, -50%) scale(var(--scale));
+  transform-origin: center;
+}
+.page.wide {
+  width: 1100px;
+}
+.page header {
+  position: absolute;
+  inset: 0 25px auto;
+  height: 66px;
+  border-bottom: 2px solid var(--muted);
+}
+header h1 {
+  position: absolute;
+  top: 18px;
+  left: 10px;
+}
+.home-list,
+.home-links {
+  position: absolute;
+  display: flex;
+}
+.home-list {
+  left: 320px;
+  top: 105px;
+  flex-direction: column;
+  gap: 28px;
+}
+.home-list button {
+  width: 400px;
+  height: 52px;
+}
+.home-links {
+  left: 320px;
+  top: 618px;
+  gap: 20px;
+}
+.home-links button {
+  width: 190px;
+  height: 36px;
+}
+#build {
+  position: absolute;
+  left: 35px;
+  bottom: 16px;
+  font-size: 14px;
+  color: var(--blue);
+}
+header nav {
+  position: absolute;
+  right: 10px;
+  top: 20px;
+  display: flex;
+  gap: 15px;
+}
+header nav button {
+  width: 215px;
+  height: 34px;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.category label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+footer {
+  position: absolute;
+  left: 35px;
+  right: 35px;
+  bottom: 17px;
+  display: flex;
+  justify-content: space-between;
+}
+footer button {
+  height: 38px;
+  min-width: 140px;
+}
+#start {
+  width: 290px;
+}
+#options {
+  height: 740px;
+  padding: 24px;
+}
+.settings-body {
+  display: flex;
+  gap: 22px;
+  margin-top: 10px;
+}
+.settings-body nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 180px;
+  flex-shrink: 0;
+}
+.settings-body nav button {
+  height: 32px;
+}
+.category {
+  width: 790px;
+}
+.category h2 {
+  font-size: 20px;
+  color: var(--red);
+  margin-bottom: 8px;
+}
+.category label {
+  width: 575px;
+  min-height: 36px;
+  font-size: 17px;
+}
+.category input[type='range'] {
+  margin-left: auto;
+  width: 220px;
+  accent-color: var(--blue);
+}
+.category output {
+  width: 60px;
+}
+.category input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--blue);
+}
+.info {
+  width: 810px;
+  height: 610px;
+  border: 3px solid var(--blue);
+  padding: 20px 32px;
+}
+.info h1 {
+  font-size: 25px;
+  padding-bottom: 13px;
+  border-bottom: 2px solid var(--muted);
+}
+.info h2 {
+  margin: 22px 0 5px;
+}
+.info p {
+  font:
+    23px/1.22 Barlow,
+    sans-serif;
+}
+.info footer {
+  justify-content: flex-end;
+}
+#viewport,
+#game {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+}
+#viewport[inert] {
+  visibility: hidden;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#error,
+#notice {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px;
+  max-width: 90vw;
+  white-space: pre-line;
+  background: var(--paper);
+  border: 2px solid var(--blue);
+  font-size: 16px;
+}
+#error:empty,
+#notice:empty {
+  display: none;
+}
+#error {
+  z-index: 4;
+  color: var(--red);
+}
+
+.home-list button:focus-visible {
+  outline: 0;
+  border-color: var(--paper);
+}
+#options [aria-pressed='true'],
+#options footer button {
+  background: var(--ink);
+  color: var(--paper);
+}
+#options footer {
+  bottom: 24px;
+  left: 24px;
+}
+#options footer button {
+  border: 0;
+  height: 32px;
+  min-width: 150px;
+}
+#options .category label {
+  width: 600px;
+  min-height: 30px;
+  color: var(--blue);
+  font-size: 15px;
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+.stepper button {
+  padding: 0 3px;
+  height: 24px;
+  font:
+    15px Fira,
+    monospace;
+  min-width: 24px;
+}
+.stepper .setting-value {
+  background: var(--ink);
+  color: var(--paper);
+  width: 150px;
+}
+.stepper input[type='range'] {
+  width: 150px;
+  margin: 0;
+}
+.stepper output {
+  width: 45px;
+  font:
+    15px Fira,
+    monospace;
+}
+#car-picker {
+  z-index: 3;
+  text-align: left;
+  width: 810px;
+  height: 610px;
+  background: var(--paper);
+  border: 3px solid var(--blue);
+  padding: 22px 30px;
+}
+#car-picker h1 {
+  border-bottom: 2px solid var(--muted);
+  padding-bottom: 12px;
+  font-size: 25px;
+}
+.car-picker-body {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 25px;
+  padding-top: 20px;
+}
+.car-picker-body select {
+  width: 100%;
+  height: 32px;
+}
+.car-picker-body #pick-cars {
+  height: 360px;
+  margin-top: 10px;
+}
+#pick-preview {
+  display: block;
+  width: 220px;
+  height: 220px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+#pick-stats {
+  font-size: 15px;
+  line-height: 1.6;
+}
+#track-info {
+  background: var(--paper);
+}
+#route {
+  display: block;
+  width: 600px;
+  height: 330px;
+  margin: auto;
+}
+
+#options .category label {
+  width: 510px;
+}
+#options .category .stepper {
+  width: 230px;
+  justify-content: space-between;
+}
+#options .category input[type='range'] {
+  width: 130px;
+}
+.category output {
+  width: 40px;
+}
+#car-picker select {
+  font-size: 17px;
+}
+.home-list button:focus {
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.room-form {
+  position: absolute;
+  top: 96px;
+  left: 5%;
+  width: 70%;
+  display: grid;
+  gap: 16px;
+}
+.room-form label {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+}
+.room-form select,
+.room-form input {
+  min-width: 0;
+  width: 100%;
+}
+.room-form button {
+  justify-self: start;
+}
+#room-list {
+  max-height: 315px;
+  overflow: auto;
+}
+#room-list table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+#room-list th,
+#room-list td {
+  border-bottom: 1px solid var(--muted);
+  padding: 5px 8px;
+}
+#room-list th {
+  color: var(--blue);
+  font-weight: 400;
+}
+#room-info {
+  font-size: 16px;
+}
+#room-closed {
+  position: fixed;
+  z-index: 6;
+  width: min(510px, 95vw);
+  display: grid;
+  gap: 16px;
+}
+
+#lobby-role,
+.lobby-course,
+#lobby-drivers,
+#lobby-message,
+#room-link {
+  position: absolute;
+  left: 35px;
+  right: 35px;
+}
+#lobby-role {
+  top: 76px;
+  color: var(--blue);
+  font-size: 18px;
+}
+.lobby-course {
+  top: 123px;
+}
+.lobby-course h2 {
+  color: var(--ink);
+  font-size: 24px;
+}
+#lobby-rules {
+  margin-top: 12px;
+  font-size: 18px;
+}
+#lobby-drivers {
+  top: 205px;
+  padding-top: 20px;
+  border-top: 2px solid var(--muted);
+}
+.lobby-driver {
+  display: grid;
+  grid-template-columns: 36% 12% 25% 1fr;
+  align-items: center;
+  gap: 15px;
+  height: 88px;
+}
+.lobby-driver img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+.lobby-driver select {
+  width: 100%;
+}
+.lobby-driver span:last-child {
+  color: var(--blue);
+}
+#lobby-message {
+  top: 600px;
+  font-size: 18px;
+}
+#room-link {
+  top: 662px;
+  width: 80%;
+}
+#room-game {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  z-index: 5;
+  background: var(--paper);
+}
+#series-score:not(:empty) {
+  margin: 10px 0;
+  font-size: 18px;
+}
+
+#lobby-visibility {
+  width: 295px;
+  white-space: nowrap;
+}
+#host-setup {
+  display: grid;
+  gap: 12px;
+  padding: 12px 0;
+}
+#host-rules {
+  font-size: 18px;
+}
+
+.course-details { display: flex; align-items: center; }
+.course-details #route { min-width: 0; object-fit: contain; }
+#course-records { flex: 0 0 285px; }
+#course-records ol { padding-left: 28px; }
+#course-records li { margin: 6px 0; }
+#course-records small { display: block; }
+
+.record-car { float: right; width: 58px; height: 58px; object-fit: contain; }

@@ -1,0 +1,464 @@
+{
+  "assets": {
+    "root": null
+  },
+  "camera": {
+    "default_preset": 1,
+    "dynamic_pan": false,
+    "dynamic_zoom": false,
+    "mode": "track",
+    "rotation": 0,
+    "tilt": 57,
+    "view_height": 48
+  },
+  "check_for_updates": true,
+  "consumables": {
+    "car_collision_damage": -1,
+    "damage": 0,
+    "fuel_mass": 0,
+    "fuel_use": 0,
+    "scenery_collision_damage": -1,
+    "tyre_wear": 0
+  },
+  "effects": {
+    "car_hud_scale": 100,
+    "car_hud_slow_motion": true,
+    "car_name_labels": false,
+    "dust": {
+      "amount": 2.0
+    },
+    "hud": true,
+    "hud_car_limit": 0,
+    "hud_corner": "top_left",
+    "hud_gap": "off",
+    "hud_player_rows": "leaderboard",
+    "hud_positions": "checkpoint",
+    "hud_scale": 100,
+    "hud_style": "automatic",
+    "particle_size": 100,
+    "pit_meter": true,
+    "show_replay_controls": true,
+    "skill_estimate": "pre_post",
+    "smoke": {
+      "amount": 2.0
+    },
+    "smoke_dust_style": "modern",
+    "water": {
+      "amount": 2.0
+    },
+    "weather_forecast": true
+  },
+  "game": {
+    "ai_aggression_override": null,
+    "ai_catch_up": "none",
+    "ai_challenge": "balanced",
+    "ai_consistency_override": null,
+    "ai_dynamic_baseline": 100,
+    "ai_dynamic_baseline_mode": "auto",
+    "ai_dynamic_range": "medium",
+    "ai_race_adjustment": "medium",
+    "ai_skill_mode": "dynamic",
+    "ai_skill_randomisation": 0,
+    "debug_controls": false,
+    "draw_starting_grid": false,
+    "extended_grid_wave_time": 2.1,
+    "extended_starting_grid": false,
+    "force_object_style": "off",
+    "gr2_ai_planning": "full",
+    "hotlap": false,
+    "lighting": {
+      "cycle_minutes": 0,
+      "start_time": 720
+    },
+    "missed_checkpoints": "off",
+    "qualifying": {
+      "contact_penalty": "off",
+      "distance": "laps",
+      "laps": 0,
+      "minutes": 0,
+      "start": "flying"
+    },
+    "race_distance": "laps",
+    "race_kilometers": 3,
+    "race_laps": 3,
+    "race_minutes": 3,
+    "rally": {
+      "enabled": false,
+      "start_interval": 3.0
+    },
+    "recovery": false,
+    "reverse_track": false,
+    "rewind": false,
+    "rolling_start": false,
+    "seed": 0,
+    "slipstream": "off",
+    "start_finish_line": false,
+    "start_index": 0,
+    "starting_order": "points",
+    "use_track_time": true,
+    "use_track_weather": true,
+    "weather": {
+      "cycle_minutes": 0,
+      "mode": "fixed",
+      "preset": "default",
+      "rain_chance": 30,
+      "scenario": "passing_rain",
+      "variability": "medium"
+    }
+  },
+  "ghosts": {
+    "car_best": false,
+    "opacity": 35,
+    "personal_best": false,
+    "personal_car_best": false,
+    "personal_session_best": true,
+    "qualifying_best": true,
+    "track_record": false
+  },
+  "graphics": {
+    "anisotropy": 4,
+    "antialiasing": "off",
+    "boundary_wall": true,
+    "brake_lights": true,
+    "car_shading": "classic",
+    "default_sd_head": false,
+    "default_wheel_style": "off",
+    "foliage": "classic",
+    "hd_car_textures": true,
+    "hd_cars": true,
+    "headlights": true,
+    "outside_world": false,
+    "palette": null,
+    "real_spheres": true,
+    "render_fps": 0,
+    "shadow_map_size": 2048,
+    "shadow_mode": "full",
+    "show_fps": "graph",
+    "terrain_filter": "classic",
+    "terrain_reconstruction": false,
+    "vsync": true,
+    "windows_backend": "auto"
+  },
+  "keybinds": {
+    "alternate_select": [
+      "Shift+Space"
+    ],
+    "back": [
+      "Escape"
+    ],
+    "camera_mode": [
+      "KeyC"
+    ],
+    "camera_preset_1": [
+      "Digit1"
+    ],
+    "camera_preset_2": [
+      "Digit2"
+    ],
+    "camera_preset_3": [
+      "Digit3"
+    ],
+    "camera_preset_4": [
+      "Digit4"
+    ],
+    "camera_preset_5": [
+      "Digit5"
+    ],
+    "camera_preset_6": [
+      "Digit6"
+    ],
+    "camera_preset_7": [
+      "Digit7"
+    ],
+    "camera_preset_8": [
+      "Digit8"
+    ],
+    "camera_preset_9": [
+      "Digit9"
+    ],
+    "camera_reset": [
+      "Home"
+    ],
+    "car_name_labels": [
+      "KeyB"
+    ],
+    "checkpoint": [
+      "F5"
+    ],
+    "confirm": [
+      "Enter"
+    ],
+    "controllers": {},
+    "custom_camera": [
+      "F4"
+    ],
+    "debug_edit": [
+      "F12"
+    ],
+    "debug_hud": [
+      "F6"
+    ],
+    "decrease": [
+      "Minus",
+      "NumpadSubtract"
+    ],
+    "distance": [
+      "KeyD"
+    ],
+    "down": [
+      "ArrowDown"
+    ],
+    "dynamic_pan": [
+      "KeyX"
+    ],
+    "dynamic_zoom": [
+      "KeyZ"
+    ],
+    "edit_camera_preset_1": [
+      "Ctrl+Digit1"
+    ],
+    "edit_camera_preset_2": [
+      "Ctrl+Digit2"
+    ],
+    "edit_camera_preset_3": [
+      "Ctrl+Digit3"
+    ],
+    "edit_camera_preset_4": [
+      "Ctrl+Digit4"
+    ],
+    "edit_camera_preset_5": [
+      "Ctrl+Digit5"
+    ],
+    "edit_camera_preset_6": [
+      "Ctrl+Digit6"
+    ],
+    "edit_camera_preset_7": [
+      "Ctrl+Digit7"
+    ],
+    "edit_camera_preset_8": [
+      "Ctrl+Digit8"
+    ],
+    "edit_camera_preset_9": [
+      "Ctrl+Digit9"
+    ],
+    "end": [
+      "Shift+Period"
+    ],
+    "flight_back": [
+      "KeyS"
+    ],
+    "flight_boost": [
+      "Shift"
+    ],
+    "flight_down": [
+      "KeyQ"
+    ],
+    "flight_faster": [
+      "KeyX"
+    ],
+    "flight_forward": [
+      "KeyW"
+    ],
+    "flight_left": [
+      "KeyA"
+    ],
+    "flight_right": [
+      "KeyD"
+    ],
+    "flight_slower": [
+      "KeyZ"
+    ],
+    "flight_turn_left": [
+      "Shift+KeyG"
+    ],
+    "flight_turn_right": [
+      "KeyG"
+    ],
+    "flight_up": [
+      "KeyE"
+    ],
+    "focus": [
+      "Tab"
+    ],
+    "focus_previous": [
+      "Shift+Tab"
+    ],
+    "folders": [
+      "KeyF"
+    ],
+    "free_camera": [
+      "KeyF"
+    ],
+    "hud": [
+      "KeyV"
+    ],
+    "hud_corner": [
+      "F7"
+    ],
+    "hud_larger": [
+      "F9"
+    ],
+    "hud_smaller": [
+      "F8"
+    ],
+    "increase": [
+      "Equal",
+      "NumpadAdd"
+    ],
+    "information": [
+      "KeyI"
+    ],
+    "left": [
+      "ArrowLeft"
+    ],
+    "lobby_car": [
+      "KeyC"
+    ],
+    "move_driver_down": [
+      "Shift+ArrowDown"
+    ],
+    "move_driver_up": [
+      "Shift+ArrowUp"
+    ],
+    "next_pack_page": [
+      "Shift+PageDown",
+      "Shift+KeyN"
+    ],
+    "next_page": [
+      "PageDown",
+      "KeyN"
+    ],
+    "options": [
+      "KeyO"
+    ],
+    "pause_menu": [
+      "Escape"
+    ],
+    "peek_all": [
+      "KeyN"
+    ],
+    "peek_humans": [
+      "KeyM"
+    ],
+    "previous_pack_page": [
+      "Shift+PageUp",
+      "Shift+KeyP"
+    ],
+    "previous_page": [
+      "PageUp",
+      "KeyP"
+    ],
+    "random_tracks": [
+      "KeyR"
+    ],
+    "replay_controls": [
+      "Slash"
+    ],
+    "replay_focus": [],
+    "rewind": [
+      "KeyR"
+    ],
+    "right": [
+      "ArrowRight"
+    ],
+    "rotate_left": [
+      "KeyH"
+    ],
+    "rotate_right": [
+      "KeyL"
+    ],
+    "save_replay": [
+      "Ctrl+KeyS"
+    ],
+    "seek_first": [
+      "Shift+Comma"
+    ],
+    "select": [
+      "Space"
+    ],
+    "skill_down": [
+      "Shift+ArrowLeft"
+    ],
+    "skill_up": [
+      "Shift+ArrowRight"
+    ],
+    "step_back": [
+      "Comma"
+    ],
+    "step_forward": [
+      "Period"
+    ],
+    "tilt_down": [
+      "KeyJ"
+    ],
+    "tilt_up": [
+      "KeyK"
+    ],
+    "up": [
+      "ArrowUp"
+    ],
+    "zoom_in": [
+      "KeyI"
+    ],
+    "zoom_out": [
+      "KeyU"
+    ]
+  },
+  "log_to_file": true,
+  "points": {
+    "fastest_lap": 7,
+    "lead_lap": 0,
+    "most_laps_led": 0,
+    "positions": [
+      25,
+      12,
+      9,
+      7,
+      5,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "replay": {
+    "auto_save": true
+  },
+  "schema_version": "0.5.2",
+  "sound": {
+    "ai_volume": 100,
+    "distance_falloff": 100,
+    "doppler": 100,
+    "effects_volume": 100,
+    "engine_volume": 100,
+    "pack": null,
+    "rain_volume": 100,
+    "skid_volume": 100,
+    "spatial": true,
+    "stereo_width": 70,
+    "volume": 70
+  },
+  "window": {
+    "maximized": false,
+    "mode": "windowed_fullscreen",
+    "resolution": [
+      1280,
+      800
+    ]
+  }
+}

@@ -1,0 +1,224 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: ReverseRally public site and signed feeds. Deploy in us-east-1.
+
+Parameters:
+  GitHubSubjectPrefix:
+    Type: String
+    Description: The publishing repository's sub_claim_prefix from GitHub Actions OIDC.
+    AllowedPattern: "^repo:[^*?:/]+/[^*?:/]+$"
+  EnableDomain:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "true"
+    Description: Use false on first deployment to get the nameservers before ACM validation.
+
+Rules:
+  CertificateRegion:
+    Assertions:
+      - Assert: !Equals [!Ref "AWS::Region", us-east-1]
+        AssertDescription: CloudFront needs its ACM certificate in us-east-1.
+
+Conditions:
+  CustomDomain: !Equals [!Ref EnableDomain, "true"]
+
+Resources:
+  Zone:
+    Type: AWS::Route53::HostedZone
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      Name: reverserally.dev
+
+  Certificate:
+    Type: AWS::CertificateManager::Certificate
+    Condition: CustomDomain
+    Properties:
+      DomainName: reverserally.dev
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - DomainName: reverserally.dev
+          HostedZoneId: !Ref Zone
+
+  Bucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  OriginAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-site"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  BrowserGameHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub "${AWS::StackName}-isolation"
+        CustomHeadersConfig:
+          Items:
+            - Header: Cross-Origin-Opener-Policy
+              Value: same-origin
+              Override: true
+            - Header: Cross-Origin-Embedder-Policy
+              Value: require-corp
+              Override: true
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: reverserally.dev
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Aliases: !If [CustomDomain, [reverserally.dev], !Ref "AWS::NoValue"]
+        ViewerCertificate: !If
+          - CustomDomain
+          - AcmCertificateArn: !Ref Certificate
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          - CloudFrontDefaultCertificate: true
+        Origins:
+          - Id: site
+            DomainName: !GetAtt Bucket.RegionalDomainName
+            OriginAccessControlId: !Ref OriginAccess
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: site
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+        CacheBehaviors:
+          - PathPattern: play/*
+            TargetOriginId: site
+            ViewerProtocolPolicy: redirect-to-https
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            ResponseHeadersPolicyId: !Ref BrowserGameHeaders
+
+  ReadSite:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Bucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${Bucket.Arn}/*"
+            Condition:
+              StringEquals:
+                "AWS:SourceArn": !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+
+  UpdatePublisher:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Publish signed update feeds from the repository's main branch.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com"
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                "token.actions.githubusercontent.com:aud": sts.amazonaws.com
+                "token.actions.githubusercontent.com:sub": !Sub "${GitHubSubjectPrefix}:ref:refs/heads/main"
+      Policies:
+        - PolicyName: SignedFeeds
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource:
+                  - !Sub "${Bucket.Arn}/updates/windows-x64.json"
+                  - !Sub "${Bucket.Arn}/updates/linux-x64.json"
+
+  SitePublisher:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Publish the landing page from the repository's main branch.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub "arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com"
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                "token.actions.githubusercontent.com:aud": sts.amazonaws.com
+                "token.actions.githubusercontent.com:sub": !Sub "${GitHubSubjectPrefix}:ref:refs/heads/main"
+      Policies:
+        - PolicyName: publish-site
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Ref "AWS::StackId"
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "${Bucket.Arn}/*"
+              - Effect: Deny
+                Action: s3:PutObject
+                Resource:
+                  - !Sub "${Bucket.Arn}/updates/*"
+                  - !Sub "${Bucket.Arn}/play/*"
+              - Effect: Allow
+                Action: cloudfront:CreateInvalidation
+                Resource: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+
+  Apex:
+    Type: AWS::Route53::RecordSetGroup
+    Condition: CustomDomain
+    DependsOn: ReadSite
+    Properties:
+      HostedZoneId: !Ref Zone
+      RecordSets:
+        - Name: reverserally.dev
+          Type: A
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2
+        - Name: reverserally.dev
+          Type: AAAA
+          AliasTarget:
+            DNSName: !GetAtt Distribution.DomainName
+            HostedZoneId: Z2FDTNDATAQYW2
+
+Outputs:
+  UpdatePublisherArn:
+    Description: Repository variable UPDATE_AWS_ROLE_ARN.
+    Value: !GetAtt UpdatePublisher.Arn
+  SitePublisherArn:
+    Description: Repository variable SITE_AWS_ROLE_ARN.
+    Value: !GetAtt SitePublisher.Arn
+  NameServers:
+    Value: !Join [",", !GetAtt Zone.NameServers]
+  BucketName:
+    Value: !Ref Bucket
+  DistributionId:
+    Value: !Ref Distribution
+  DistributionDomain:
+    Value: !GetAtt Distribution.DomainName

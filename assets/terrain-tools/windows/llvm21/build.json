@@ -1,0 +1,14 @@
+{
+  "compiler": "Clang 21.1.8",
+  "openmp": "LLVM libomp 21.1.8",
+  "cmake": "3.31.8",
+  "vulkan_headers": "1.3.296",
+  "target": "Windows/AMD64",
+  "source": "37026f49824c5cf84062e7c6a5dd71445dcf610f",
+  "ncnn": "6125c9f47cd14b589de0521350668cf9d3d37e3c",
+  "libwebp": "8ea81561d2fdd382da60f57958741a7c23a18eb6",
+  "glslang": "4afd69177258d0636f78d2c4efb823ab6382a187",
+  "runner_sha256": "41b2427e317fa6d91895f5e8b40c28876ba4f26222ce2881cb07f8b5beaf128d",
+  "runtime_file": "libomp.dll",
+  "runtime_sha256": "5e6ac41ed81dff9b41642a2f62cfd4784aa1c7ca1d348bebd08fc54492c94466"
+}

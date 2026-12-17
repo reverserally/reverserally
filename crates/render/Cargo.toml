@@ -1,0 +1,48 @@
+[package]
+name = "reverserally-render"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = []
+android-spike = [
+    "reverserally-core/android-spike",
+    "reverserally-race-ui/android-spike",
+    "reverserally-engine/android-spike",
+    "reverserally-visual/android-spike",
+]
+ai-profile = [
+    "reverserally-engine/ai-profile",
+    "reverserally-core/ai-profile",
+    "reverserally-race-ui/ai-profile",
+    "reverserally-audio/ai-profile",
+]
+
+[dependencies]
+reverserally-engine = { path = "../engine", default-features = false, features = ["graphics"] }
+reverserally-visual = { path = "../visual", default-features = false, features = ["graphics"] }
+reverserally-core = { path = "../core" }
+reverserally-race-ui = { path = "../race-ui" }
+reverserally-audio = { path = "../audio" }
+anyhow = { workspace = true }
+bevy = { workspace = true }
+bevy_anti_alias = { workspace = true }
+clap = { workspace = true }
+glam = { workspace = true }
+image = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+smallvec = { workspace = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+reverserally-net = { path = "../net" }
+
+[dev-dependencies]
+reverserally-core = { path = "../core", features = ["test-support"] }
+reverserally-test-identity = { path = "../test-identity" }
+reverserally-editor-core = { path = "../editor-core" }

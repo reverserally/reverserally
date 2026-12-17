@@ -1,0 +1,55 @@
+name: Set up Rust verification
+description: Install Linux libraries, the pinned toolchain, and optionally the dependency cache and nextest.
+
+inputs:
+  cache-key:
+    description: Dependency cache key; empty restores no compiled dependencies.
+    default: ""
+  save-cache:
+    description: Save the dependency cache from default-branch and manual runs.
+    default: "true"
+  nextest:
+    description: Install cargo-nextest.
+    default: "false"
+
+outputs:
+  cache-hit:
+    description: Whether the dependency cache matched its key exactly.
+    value: ${{ steps.cache.outputs.cache-hit }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install Linux build dependencies
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install --no-install-recommends -y \
+          g++ pkg-config libx11-dev libasound2-dev libudev-dev libxkbcommon-x11-0
+
+    - name: Install pinned Rust toolchain
+      # rustup reads rust-toolchain.toml, including rustfmt and Clippy.
+      shell: bash
+      run: rustup show active-toolchain
+
+    - name: Cache Cargo downloads and dependency artifacts
+      id: cache
+      if: inputs.cache-key != ''
+      uses: Swatinem/rust-cache@v2
+      with:
+        shared-key: verification-${{ inputs.cache-key }}
+        # Match Cargo's intermediate directory, not its final executable directory.
+        workspaces: ". -> target/ci-build"
+        cache-targets: true
+        cache-workspace-crates: false
+        cache-bin: false
+        # Test failures do not invalidate compiled dependencies.
+        cache-on-failure: true
+        # Pull requests restore the default branch's caches without evicting them.
+        save-if: ${{ inputs.save-cache == 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') }}
+
+    - name: Install cargo-nextest
+      if: inputs.nextest == 'true'
+      uses: taiki-e/install-action@v2
+      with:
+        tool: cargo-nextest@0.9.146

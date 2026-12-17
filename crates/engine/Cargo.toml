@@ -1,0 +1,53 @@
+[package]
+name = "reverserally-engine"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = ["graphics"]
+wasm-spike = []
+android-spike = ["graphics", "dep:zip"]
+ai-profile = ["reverserally-physics/ai-profile"]
+graphics = ["dep:hound", "dep:zip"]
+
+[dependencies]
+reverserally-physics = { path = "../physics" }
+anyhow = { workspace = true }
+clap = { workspace = true }
+getrandom = { workspace = true }
+glam = { workspace = true }
+hound = { workspace = true, optional = true }
+image = { workspace = true }
+png = { workspace = true }
+semver = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_path_to_error = { workspace = true }
+sha2 = { workspace = true }
+smallvec = { workspace = true }
+zip = { workspace = true, optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rusqlite = { workspace = true }
+zstd = { workspace = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { workspace = true, features = ["wasm_js"] }
+wasm-bindgen = { workspace = true }
+
+[target.'cfg(all(not(target_os = "android"), not(target_arch = "wasm32")))'.dependencies]
+filedescriptor = { workspace = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+libc = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+libc = { workspace = true }
+
+[dev-dependencies]
+reverserally-test-identity = { path = "../test-identity" }

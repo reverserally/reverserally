@@ -1,0 +1,7 @@
+{
+  "product_id": "REPLACE_WITH_PRODUCT_ID",
+  "sandbox_id": "REPLACE_WITH_SANDBOX_ID",
+  "deployment_id": "REPLACE_WITH_DEPLOYMENT_ID",
+  "client_id": "REPLACE_WITH_PLAYER_CLIENT_ID",
+  "client_secret": "REPLACE_LOCALLY_WITH_PLAYER_CLIENT_SECRET"
+}

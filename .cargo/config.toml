@@ -1,0 +1,17 @@
+# Direct Cargo commands build in this checkout's target directory. xtask builds
+# share dependencies across worktrees through build slots and a checkout-local
+# workspace wrapper it compiles itself (docs/SETUP.md).
+
+[alias]
+xtask = "run --locked --profile xtask --package xtask --"
+
+[env]
+# Distinguish this checkout when reusing another worktree's build intermediates.
+REVERSERALLY_BUILD_ROOT = { value = ".", relative = true }
+# Repository root for tests and fixtures in workspace crates (crates/*).
+GAME_ROOT = { value = ".", relative = true }
+
+# Rust bundles LLD; retain the MSVC target, libraries and Windows SDK.
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld.exe"
+rustdocflags = ["-Clinker=rust-lld.exe"]

@@ -1,0 +1,42 @@
+/* Match the menu header in site/styles.css and the paper palette in site/tokens.css. */
+@font-face {
+  font-family: "Fira Mono";
+  src: url("fonts/FiraMono-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+}
+:root {
+  --paper: oklch(92% 0.015 242);
+  --panel: oklch(89% 0.018 242);
+  --ink: oklch(31.6% 0.064 231);
+  --secondary: oklch(42% 0.07 233);
+  --rule: oklch(73.9% 0.037 242);
+  --accent: oklch(50.1% 0.105 234);
+  --heading: oklch(52.8% 0.201 27);
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 1rem/1.55 "Fira Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+.wordmark {
+  font-size: 1.75rem;
+  color: var(--heading);
+  letter-spacing: -.01em;
+  padding-block: 8px;
+  border-bottom: 2px solid var(--rule);
+}
+@media (max-width: 40rem) { .wordmark { font-size: 1.375rem } }
+@media (max-width: 22rem) { .wordmark { font-size: 1.125rem } }
+h1, h2, h3 { font-weight: 500; line-height: 1.15; letter-spacing: -.01em }
+h1, h2 { color: var(--heading) }
+a, summary { color: var(--accent); text-underline-offset: .16em }
+button, select, input { font: inherit; border: 2px solid var(--ink); border-radius: 0 }
+button, select, summary { cursor: pointer }
+button, select, input { background: var(--paper); color: var(--accent) }
+button:disabled { opacity: .6; cursor: default }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }

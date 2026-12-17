@@ -1,0 +1,68 @@
+[package]
+name = "reverserally-core"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = ["graphics"]
+graphics = [
+    "reverserally-engine/graphics",
+    "reverserally-visual/graphics",
+    "dep:bevy",
+    "dep:bevy_anti_alias",
+    "dep:winit",
+    "dep:arboard",
+    "dep:rfd",
+]
+android-spike = [
+    "graphics",
+    "reverserally-engine/android-spike",
+    "reverserally-visual/android-spike",
+]
+ai-profile = ["reverserally-engine/ai-profile"]
+wasm-spike = []
+# Session fixtures for the tests of crates that depend on this one.
+test-support = []
+
+[dependencies]
+reverserally-engine = { path = "../engine", default-features = false }
+reverserally-visual = { path = "../visual", default-features = false }
+anyhow = { workspace = true }
+clap = { workspace = true }
+getrandom = { workspace = true }
+glam = { workspace = true }
+image = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+smallvec = { workspace = true }
+bevy = { workspace = true, optional = true }
+bevy_anti_alias = { workspace = true, optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+reverserally-net = { path = "../net" }
+rusqlite = { workspace = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+reverserally-net = { path = "../net", features = ["test-support"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+winit = { version = "=0.30.13", optional = true, default-features = false, features = ["wayland-dlopen"] }
+arboard = { version = "=3.7.0", default-features = false, optional = true, features = ["wayland-data-control"] }
+
+[target.'cfg(all(not(target_os = "android"), not(target_arch = "wasm32")))'.dependencies]
+rfd = { workspace = true, optional = true }
+winit = { version = "=0.30.13", optional = true, default-features = false }
+arboard = { version = "=3.7.0", default-features = false, optional = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { workspace = true }
+
+[dev-dependencies]
+reverserally-test-identity = { path = "../test-identity" }
+boon = "0.6.1"

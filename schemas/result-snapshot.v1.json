@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReverseRally result snapshot",
+  "description": "A published race result: `snapshot_json` in rr.sqlite, `results/<result_id>.json` and a race request's `result`; see docs/RESULTS.md. Fields marked optional are absent from snapshots older releases wrote. Later releases may add fields, so a reader ignores fields it does not know.",
+  "type": "object",
+  "required": ["schema", "result_id", "session_id", "session_type", "status", "completed_unix_ms", "tick_rate_hz", "game_version", "physics_version", "run_source", "rewind_used", "profile_statistics_eligible", "track", "direction", "season", "distance", "rules", "participants"],
+  "properties": {
+    "schema": { "const": 1 },
+    "result_id": { "$ref": "#/$defs/id" },
+    "session_id": { "$ref": "#/$defs/id" },
+    "session_type": { "const": "race" },
+    "status": { "const": "completed" },
+    "completed_unix_ms": { "$ref": "#/$defs/count" },
+    "tick_rate_hz": {
+      "description": "Every `_ticks` value counts these: divide by 100 for seconds.",
+      "const": 100
+    },
+    "game_version": { "type": "string" },
+    "physics_version": { "type": "string" },
+    "race_rules_version": {
+      "description": "Optional.",
+      "type": "string"
+    },
+    "run_source": { "const": "interactive" },
+    "rewind_used": { "type": "boolean" },
+    "profile_statistics_eligible": { "type": "boolean" },
+    "track": {
+      "type": "object",
+      "required": ["sha256", "name"],
+      "properties": {
+        "sha256": {
+          "description": "Course identity for this direction, as the catalog's `course_sha256` reports it.",
+          "$ref": "#/$defs/sha256"
+        },
+        "name": { "type": "string" }
+      }
+    },
+    "direction": { "enum": ["forward", "reverse"] },
+    "season": {
+      "description": "The season round, or null for a race outside a series. A race request runs as a one-round series with a generated ID.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["id", "round_number", "round_count"],
+          "properties": {
+            "id": { "type": ["string", "null"] },
+            "round_number": { "type": "integer", "minimum": 1 },
+            "round_count": { "type": "integer", "minimum": 1 }
+          }
+        }
+      ]
+    },
+    "request": {
+      "description": "Optional: present when a race request started the race.",
+      "type": "object",
+      "required": ["id"],
+      "properties": { "id": { "$ref": "#/$defs/id" } }
+    },
+    "distance": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "laps"],
+          "properties": {
+            "kind": { "const": "laps" },
+            "laps": { "type": "integer", "minimum": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "minutes", "additional_laps", "final_lap_target"],
+          "properties": {
+            "kind": { "const": "time" },
+            "minutes": { "type": "integer", "minimum": 1 },
+            "additional_laps": { "type": "integer", "minimum": 0 },
+            "final_lap_target": { "type": ["integer", "null"], "minimum": 0 }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "kilometers", "lap_meters", "target_laps"],
+          "properties": {
+            "kind": { "const": "kilometers" },
+            "kilometers": { "type": "integer", "minimum": 1 },
+            "lap_meters": { "type": "integer", "minimum": 0 },
+            "target_laps": { "type": "integer", "minimum": 0 }
+          }
+        }
+      ]
+    },
+    "rules": {
+      "description": "The rules the race was captured with.",
+      "type": "object",
+      "required": ["points", "settings", "launch_options", "lighting", "finish_timeout_ticks", "rally_lap_limit_ticks"],
+      "properties": {
+        "points": {
+          "type": "object",
+          "required": ["positions", "fastest_lap", "lead_lap", "most_laps_led"],
+          "properties": {
+            "positions": {
+              "type": "array",
+              "minItems": 24,
+              "maxItems": 24,
+              "items": { "$ref": "#/$defs/count" }
+            },
+            "fastest_lap": { "$ref": "#/$defs/count" },
+            "lead_lap": { "$ref": "#/$defs/count" },
+            "most_laps_led": { "$ref": "#/$defs/count" },
+            "pole": {
+              "description": "Optional.",
+              "$ref": "#/$defs/count"
+            }
+          }
+        },
+        "settings": {
+          "description": "Consumables, as a race request's `consumables`.",
+          "type": "object",
+          "required": ["tyre_wear", "fuel_use", "damage", "car_collision_damage", "scenery_collision_damage", "fuel_mass"],
+          "properties": {
+            "tyre_wear": { "type": "integer" },
+            "fuel_use": { "type": "integer" },
+            "damage": { "type": "integer" },
+            "car_collision_damage": { "type": "integer" },
+            "scenery_collision_damage": { "type": "integer" },
+            "fuel_mass": { "type": "integer" },
+            "terminal_damage": {
+              "description": "Optional.",
+              "type": "boolean"
+            }
+          }
+        },
+        "launch_options": {
+          "description": "The session's launch options. Only the fields below are a stable interface; others record how the session was set up and can change between releases.",
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "rally": {
+              "description": "`enabled` identifies a rally stage.",
+              "type": "object",
+              "additionalProperties": true,
+              "properties": { "enabled": { "type": "boolean" } }
+            },
+            "missed_checkpoints": {
+              "description": "Optional.",
+              "enum": ["off", "warn", "time_penalty"]
+            }
+          }
+        },
+        "lighting": {
+          "type": "object",
+          "required": ["start_time", "cycle_minutes"],
+          "properties": {
+            "start_time": {
+              "description": "Minutes after midnight the race started at.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1439
+            },
+            "cycle_minutes": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "finish_timeout_ticks": {
+          "description": "How long the field has to finish after the winner; null for rally stages.",
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "rally_lap_limit_ticks": {
+          "description": "Each rally driver's lap limit; null outside rally stages.",
+          "type": ["integer", "null"],
+          "minimum": 0
+        }
+      }
+    },
+    "participants": {
+      "description": "Every driver in grid order, including DNF.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": { "$ref": "#/$defs/participant" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1 },
+    "count": { "type": "integer", "minimum": 0 },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "participant": {
+      "type": "object",
+      "required": ["participant_id", "profile_id", "name", "controller", "car", "position", "status", "display_order", "completed_laps", "elapsed_ticks", "best_lap_ticks", "best_lap_number", "lap_ticks", "fastest_lap", "position_points", "fastest_lap_points", "laps_led", "lead_lap_points", "most_laps_led", "most_laps_led_points", "points"],
+      "properties": {
+        "participant_id": {
+          "description": "Session-local driver ID.",
+          "type": "string"
+        },
+        "profile_id": {
+          "description": "The roster entry's `profile_id`: a player profile or an add-on's own driver.",
+          "type": ["string", "null"]
+        },
+        "name": { "type": "string" },
+        "controller": { "enum": ["human", "ai"] },
+        "car": {
+          "type": "object",
+          "required": ["name", "sha256", "index"],
+          "properties": {
+            "name": { "type": "string" },
+            "sha256": {
+              "description": "Car definition identity, as the catalog's car `sha256`.",
+              "$ref": "#/$defs/sha256"
+            },
+            "index": { "$ref": "#/$defs/count" }
+          }
+        },
+        "position": {
+          "description": "One-based finishing position; null for DNF.",
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "status": { "enum": ["finished", "dnf"] },
+        "display_order": { "type": "integer", "minimum": 1 },
+        "completed_laps": { "$ref": "#/$defs/count" },
+        "elapsed_ticks": { "$ref": "#/$defs/count" },
+        "best_lap_ticks": { "type": ["integer", "null"], "minimum": 0 },
+        "best_lap_number": { "type": ["integer", "null"], "minimum": 1 },
+        "lap_ticks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/count" }
+        },
+        "penalty_laps": {
+          "description": "Optional: the one-based lap of each missed checkpoint the time-penalty rule charged.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "penalty_ticks": {
+          "description": "Optional.",
+          "$ref": "#/$defs/count"
+        },
+        "fastest_lap": { "type": "boolean" },
+        "position_points": { "$ref": "#/$defs/count" },
+        "fastest_lap_points": { "$ref": "#/$defs/count" },
+        "laps_led": { "$ref": "#/$defs/count" },
+        "lead_lap_points": { "$ref": "#/$defs/count" },
+        "most_laps_led": { "type": "boolean" },
+        "most_laps_led_points": { "$ref": "#/$defs/count" },
+        "pole": {
+          "description": "Optional.",
+          "type": "boolean"
+        },
+        "pole_points": {
+          "description": "Optional.",
+          "$ref": "#/$defs/count"
+        },
+        "points": {
+          "description": "Total, including every bonus.",
+          "$ref": "#/$defs/count"
+        },
+        "start_condition": {
+          "description": "Optional.",
+          "$ref": "#/$defs/condition"
+        },
+        "end_condition": {
+          "description": "Optional: the car's state when the result was published.",
+          "$ref": "#/$defs/condition"
+        }
+      }
+    },
+    "condition": {
+      "description": "Raw units, as a race request's `start_condition`.",
+      "type": "object",
+      "required": ["damage_raw", "fuel_raw", "tyre_condition_raw"],
+      "properties": {
+        "damage_raw": { "$ref": "#/$defs/raw" },
+        "fuel_raw": { "$ref": "#/$defs/raw" },
+        "tyre_condition_raw": { "$ref": "#/$defs/raw" }
+      }
+    },
+    "raw": { "type": "integer", "minimum": 0, "maximum": 65535 }
+  }
+}

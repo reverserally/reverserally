@@ -1,0 +1,63 @@
+[package]
+name = "reverserally-visual"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = ["graphics"]
+wasm-spike = ["reverserally-engine/wasm-spike", "dep:bevy", "bevy/webgpu"]
+android-spike = ["graphics", "reverserally-engine/android-spike", "bevy/android-native-activity"]
+graphics = [
+    "reverserally-engine/graphics",
+    "dep:bevy",
+    "dep:bevy_anti_alias",
+    "dep:hound",
+    "dep:windows",
+    "dep:wgpu",
+    "dep:ureq",
+    "dep:ring",
+    "dep:base64",
+    "dep:zip",
+]
+
+[dependencies]
+reverserally-engine = { path = "../engine", default-features = false }
+anyhow = { workspace = true }
+bevy = { workspace = true, optional = true }
+bevy_anti_alias = { workspace = true, optional = true }
+glam = { workspace = true }
+hound = { workspace = true, optional = true }
+image = { workspace = true }
+semver = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+zip = { workspace = true, optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+bevy = { workspace = true, optional = true, features = ["multi_threaded", "bevy_audio", "wav", "x11"] }
+libloading = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+bevy = { workspace = true, optional = true, features = ["wayland"] }
+
+[target.'cfg(all(not(target_os = "android"), not(target_arch = "wasm32")))'.dependencies]
+bevy = { workspace = true, optional = true, features = ["bevy_gilrs"] }
+ureq = { workspace = true, optional = true }
+ring = { workspace = true, optional = true }
+base64 = { workspace = true, optional = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+libc = { workspace = true }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { workspace = true, optional = true }
+wgpu = { workspace = true, optional = true }
+
+[dev-dependencies]
+reverserally-test-identity = { path = "../test-identity" }

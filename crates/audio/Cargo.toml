@@ -1,0 +1,28 @@
+[package]
+name = "reverserally-audio"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = []
+ai-profile = ["reverserally-engine/ai-profile", "reverserally-core/ai-profile"]
+
+[dependencies]
+reverserally-engine = { path = "../engine", default-features = false, features = ["graphics"] }
+reverserally-visual = { path = "../visual", default-features = false, features = ["graphics"] }
+reverserally-core = { path = "../core" }
+anyhow = { workspace = true }
+bevy = { workspace = true }
+hound = { workspace = true }
+rodio = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+reverserally-test-identity = { path = "../test-identity" }
+clap = { workspace = true }
+serde_json = { workspace = true }

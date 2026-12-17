@@ -1,0 +1,16 @@
+set(destination "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/@RR_PLATFORM@")
+file(SHA256 "${destination}/@RR_EXECUTABLE@" runner_hash)
+file(SHA256 "${destination}/@RR_RUNTIME_NAME@" runtime_hash)
+file(WRITE "${destination}/build.json" "{\n\
+  \"compiler\": \"Clang @CMAKE_CXX_COMPILER_VERSION@\",\n\
+  \"openmp\": \"LLVM libomp 21.1.8\",\n\
+  \"cmake\": \"@CMAKE_VERSION@\",\n\
+  \"vulkan_headers\": \"@Vulkan_VERSION@\",\n\
+  \"target\": \"@CMAKE_SYSTEM_NAME@/@CMAKE_SYSTEM_PROCESSOR@\",\n\
+  \"source\": \"37026f49824c5cf84062e7c6a5dd71445dcf610f\",\n\
+  \"ncnn\": \"6125c9f47cd14b589de0521350668cf9d3d37e3c\",\n\
+  \"libwebp\": \"8ea81561d2fdd382da60f57958741a7c23a18eb6\",\n\
+  \"glslang\": \"4afd69177258d0636f78d2c4efb823ab6382a187\",\n\
+  \"runner_sha256\": \"${runner_hash}\",\n\
+  \"runtime_file\": \"@RR_RUNTIME_NAME@\",\n\
+  \"runtime_sha256\": \"${runtime_hash}\"\n}\n")

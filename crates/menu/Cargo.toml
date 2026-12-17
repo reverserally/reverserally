@@ -1,0 +1,44 @@
+[package]
+name = "reverserally-menu"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = []
+android-spike = [
+    "reverserally-core/android-spike",
+    "reverserally-engine/android-spike",
+    "reverserally-visual/android-spike",
+]
+ai-profile = ["reverserally-engine/ai-profile", "reverserally-core/ai-profile"]
+
+[dependencies]
+reverserally-engine = { path = "../engine", default-features = false, features = ["graphics"] }
+reverserally-visual = { path = "../visual", default-features = false, features = ["graphics"] }
+reverserally-core = { path = "../core" }
+anyhow = { workspace = true }
+bevy = { workspace = true }
+clap = { workspace = true }
+getrandom = { workspace = true }
+glam = { workspace = true }
+image = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+reverserally-net = { path = "../net" }
+rusqlite = { workspace = true }
+
+[target.'cfg(all(not(target_os = "android"), not(target_arch = "wasm32")))'.dependencies]
+rfd = { workspace = true }
+
+[dev-dependencies]
+reverserally-core = { path = "../core", features = ["test-support"] }
+reverserally-test-identity = { path = "../test-identity" }
+hound = { workspace = true }

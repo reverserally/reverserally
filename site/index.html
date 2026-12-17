@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReverseRally</title>
+<meta name="description" content="A top-down racing game inspired by GeneRally.">
+<meta property="og:title" content="ReverseRally">
+<meta property="og:description" content="A fresh take on GeneRally. Top-down racing with a modern touch.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Eight low-poly cars snake through the desert esses at Al-Mahayda in ReverseRally.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#dce6ee">
+<link rel="icon" type="image/png" href="app-icon.png">
+<link rel="preload" href="fonts/FiraMono-Medium.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="container nav-row">
+    <a class="wordmark" href="#top" aria-label="ReverseRally, top of page">ReverseRally</a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="#screens">Screens</a></li>
+        <li><a href="#cars">Cars</a></li>
+        <li><a data-link="repo" href="https://github.com/reverserally/reverserally">GitHub</a></li>
+        <li><a data-link="discord" href="https://discord.gg/8QF97FZmk3">Discord</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-quiet nav-cta" data-link="download" href="https://github.com/reverserally/reverserally/releases/latest">Download</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero container" id="top" aria-labelledby="hero-title">
+    <div class="hero-shot shot" data-slot="hero" data-kind="product" data-alt="Eight low-poly cars snake through the desert esses at Al-Mahayda, past palm trees and painted kerbs.">
+      <img src="images/hero-al-mahayda-1600.webp"
+           srcset="images/hero-al-mahayda-960.webp 960w, images/hero-al-mahayda-1600.webp 1600w, images/hero-al-mahayda-2400.webp 2400w"
+           sizes="(min-width: 1440px) 1312px, (min-width: 60rem) calc(100vw - 128px), (min-width: 40.0625rem) calc(100vw - 48px), calc(137vw - 44px)"
+           width="3840" height="2098" fetchpriority="high"
+           alt="Eight low-poly cars snake through the desert esses at Al-Mahayda, past palm trees and painted kerbs.">
+      <span class="slot-label">Hero capture: the pack in the Al-Mahayda esses</span>
+      <a class="btn watch-trailer" data-keep href="https://www.youtube.com/watch?v=8873G8mKj_c">
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M2 1v14l13-7z"/></svg>
+        Watch trailer
+      </a>
+    </div>
+    <div class="dialog">
+      <h1 id="hero-title">A fresh take on <a href="https://gene-rally.com/" target="_blank" rel="noopener">GeneRally</a></h1>
+      <p class="dialog-lede">Top-down racing with a modern touch. Race almost any car on any track from the huge library of GeneRally content.</p>
+      <a class="btn btn-primary" data-link="download" href="https://github.com/reverserally/reverserally/releases/latest">Download from GitHub</a>
+      <div class="dialog-meta">
+        <span>Completely free</span>
+        <ul class="platforms" aria-label="Downloads for Windows x64 and Linux x64. Build from source for macOS, Android (experimental) or Web (experimental).">
+          <li title="Windows x64 ZIP">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 3.5L11 2.2v9H2v-7.7zm10.5-1.5L22 .7v10.5h-9.5V2zM2 12.8h9v9L2 20.5v-7.7zm10.5 0H22v10.5l-9.5-1.3v-9.2z"/></svg>
+            <span class="visually-hidden">Windows x64 ZIP</span>
+          </li>
+          <li title="Linux x64 ZIP">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M12 2C15.5 2 17 4.2 17 7.2c0 2 2.5 4.3 2.5 8 0 2.6-1.3 4.4-3 5.2l1.7 1.1c.4.3 0 1-1.2 1h-3.8c-.7 0-1-.5-1.2-1-.2.5-.5 1-1.2 1H7c-1.2 0-1.6-.7-1.2-1l1.7-1.1c-1.7-.8-3-2.6-3-5.2 0-3.7 2.5-6 2.5-8C7 4.2 8.5 2 12 2zm0 8.6a3.6 4.6 0 1 0 0 9.2 3.6 4.6 0 1 0 0-9.2zm-1.7-5.7a.9.9 0 1 0 0 1.8.9.9 0 1 0 0-1.8zm3.4 0a.9.9 0 1 0 0 1.8.9.9 0 1 0 0-1.8zM10.4 7.6L12 8.9l1.6-1.3L12 6.8l-1.6.8z"/></svg>
+            <span class="visually-hidden">Linux x64 ZIP</span>
+          </li>
+          <li title="macOS (build from source)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M15.8 2.2c-1.2.1-2.6.9-3.3 2-.6.9-1 2.2-.8 3.4 1.3.1 2.6-.7 3.3-1.8.7-1.1 1-2.4.8-3.6zM12 8.8c1.6-1 3.4-1.1 5-.4 1.4.6 2.3 1.5 2.8 2.4-1.7 1-2.5 2.6-2.2 4.4.3 1.6 1.4 2.7 2.7 3.3-.7 1.6-1.9 3.3-3.4 3.8-1.2.4-2.2-.4-3.7-.4s-2.6.8-3.8.4c-1.7-.6-3.1-2.7-3.9-5.1-1-3-.2-6.6 2.1-8.1 1.3-.9 3-1 4.4-.3z"/></svg>
+            <span class="visually-hidden">macOS (build from source)</span>
+          </li>
+          <li title="Android (experimental)">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M3 18v-2.5c0-4 2.3-7.4 5.6-8.9L6.8 3.5a1 1 0 1 1 1.8-1l1.8 3.4c1-.3 2.2-.3 3.2 0l1.8-3.4a1 1 0 1 1 1.8 1l-1.8 3.1c3.3 1.5 5.6 4.9 5.6 8.9V18H3zm5.2-5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 1 0 0-2.4zm7.6 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 1 0 0-2.4z"/></svg>
+            <span class="visually-hidden">Android (experimental)</span>
+          </li>
+          <li title="Web / WASM (experimental)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.8 9h18.4M2.8 15h18.4"/></svg>
+            <span class="visually-hidden">Web / WASM (experimental)</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container split" id="collection" aria-labelledby="collection-title">
+    <div class="split-media menu-shot" data-slot="race-setup" data-kind="product" data-alt="The game’s Race setup menu: a 10-lap race at Monza, picked from a list of 45 Formula 1 tracks, with 20 Formula 1 cars on an extended grid.">
+      <img src="images/menu-race-setup-1600.webp"
+           srcset="images/menu-race-setup-960.webp 960w, images/menu-race-setup-1600.webp 1600w, images/menu-race-setup-2400.webp 2400w"
+           sizes="(min-width: 1440px) 990px, (min-width: 60rem) 73vw, calc(227vw - 109px)"
+           width="2560" height="1440" loading="lazy"
+           alt="The game’s Race setup menu: a 10-lap race at Monza, picked from a list of 45 Formula 1 tracks, with 20 Formula 1 cars on an extended grid.">
+      <span class="slot-label">Race setup menu</span>
+    </div>
+    <div class="split-text">
+      <h2 id="collection-title">Thousands of tracks and cars</h2>
+      <p>ReverseRally is a fan-made tribute to GeneRally, a classic top-down racing game from the early 2000s.</p>
+      <p>Over the past two decades, fans have built thousands of tracks and cars. You’ll find much of their work on the <a href="https://forum.generally-racers.com/viewforum.php?f=1" target="_blank" rel="noopener">GeneRally International Forum</a>.</p>
+      <p>Start with the included tracks and cars or point ReverseRally at your own collection. It loads tracks from both GeneRally games and cars from the original.</p>
+    </div>
+  </section>
+
+  <section class="band" id="screens" aria-labelledby="screens-title">
+    <div class="container">
+      <h2 id="screens-title">What’s in the game</h2>
+      <div class="gallery" data-gallery>
+      <div class="gallery-bar" hidden>
+        <div class="tabs" role="tablist" aria-label="Screens">
+          <button type="button" role="tab" id="tab-grid" aria-controls="panel-grid" aria-selected="true">24 cars</button>
+          <button type="button" role="tab" id="tab-rain" aria-controls="panel-rain" aria-selected="false" tabindex="-1">Rain</button>
+          <button type="button" role="tab" id="tab-night" aria-controls="panel-night" aria-selected="false" tabindex="-1">Night</button>
+          <button type="button" role="tab" id="tab-editor" aria-controls="panel-editor" aria-selected="false" tabindex="-1">Editor</button>
+        </div>
+        <button type="button" class="gallery-toggle" data-loop-toggle>Pause</button>
+      </div>
+      <div class="panels">
+        <figure class="panel" id="panel-grid">
+          <div class="shot" data-slot="grid" data-kind="product" data-alt="Twenty-four cars racing around the Bristol oval in front of packed grandstands, with the 24-row leaderboard on the left.">
+            <img src="images/race-bristol-1600.webp"
+                 srcset="images/race-bristol-960.webp 960w, images/race-bristol-1600.webp 1600w, images/race-bristol-2400.webp 2400w"
+                 sizes="(min-width: 1440px) 1312px, (min-width: 60rem) calc(100vw - 128px), (min-width: 40.0625rem) calc(100vw - 48px), calc(100vw - 32px)"
+                 width="3840" height="2098" loading="lazy"
+                 alt="Twenty-four cars racing around the Bristol oval in front of packed grandstands, with the 24-row leaderboard on the left.">
+            <span class="slot-label">24 cars at Bristol</span>
+          </div>
+          <figcaption>Up to 24 cars in a race, up from 6 in the original.</figcaption>
+        </figure>
+        <figure class="panel" id="panel-rain">
+          <div class="shot" data-slot="rain" data-kind="product" data-alt="Three cars throw up spray on a wet Aragon in the rain, the darker racing line drying between the puddles.">
+            <img src="images/rain-aragon-1600.webp"
+                 srcset="images/rain-aragon-960.webp 960w, images/rain-aragon-1600.webp 1600w, images/rain-aragon-2400.webp 2400w"
+                 sizes="(min-width: 1440px) 1312px, (min-width: 60rem) calc(100vw - 128px), (min-width: 40.0625rem) calc(100vw - 48px), calc(100vw - 32px)"
+                 width="3840" height="2098" loading="lazy"
+                 alt="Three cars throw up spray on a wet Aragon in the rain, the darker racing line drying between the puddles.">
+            <span class="slot-label">Rain at Aragon</span>
+          </div>
+          <figcaption>Wet weather with drying racing lines.</figcaption>
+        </figure>
+        <figure class="panel" id="panel-night">
+          <div class="shot" data-slot="night" data-kind="product" data-alt="Four HD Le Mans cars racing down a straight at 2 a.m., their headlight beams lighting the track ahead.">
+            <img src="images/night-le-mans-1600.webp"
+                 srcset="images/night-le-mans-960.webp 960w, images/night-le-mans-1600.webp 1600w, images/night-le-mans-2400.webp 2400w"
+                 sizes="(min-width: 1440px) 1312px, (min-width: 60rem) calc(100vw - 128px), (min-width: 40.0625rem) calc(100vw - 48px), calc(100vw - 32px)"
+                 width="3840" height="2098" loading="lazy"
+                 alt="Four HD Le Mans cars racing down a straight at 2 a.m., their headlight beams lighting the track ahead.">
+            <span class="slot-label">Le Mans at night</span>
+          </div>
+          <figcaption>Day-to-night lighting with working headlights.</figcaption>
+        </figure>
+        <figure class="panel" id="panel-editor">
+          <div class="shot" data-slot="editor" data-kind="product" data-alt="Mandalika in the 3D track editor alongside the car editor’s front, side, top and 3D views of a Mitsubishi Lancer Evolution V.">
+            <img src="images/editor-track-and-car-1600.webp"
+                 srcset="images/editor-track-and-car-960.webp 960w, images/editor-track-and-car-1600.webp 1600w, images/editor-track-and-car-2400.webp 2400w"
+                 sizes="(min-width: 1440px) 1312px, (min-width: 60rem) calc(100vw - 128px), (min-width: 40.0625rem) calc(100vw - 48px), calc(100vw - 32px)"
+                 width="2400" height="1312" loading="lazy"
+                 alt="Mandalika in the 3D track editor alongside the car editor’s front, side, top and 3D views of a Mitsubishi Lancer Evolution V.">
+            <span class="slot-label">Track and car editors</span>
+          </div>
+          <figcaption>Edit tracks in 3D and build your own cars.</figcaption>
+        </figure>
+      </div>
+      </div>
+      <ul class="features">
+        <li><h3>Weather</h3><p>Dynamic rain and forecasts, with tyre choices and pit stops for both players and AI.</p></li>
+        <li><h3>Qualifying &amp; starts</h3><p>Optional qualifying in laps or minutes, then a standing or rolling start.</p></li>
+        <li><h3>Seasons</h3><p>Multi-round championships with custom rules, calendars, and points. Each round can set its own distance, start, and weather.</p></li>
+        <li><h3>AI that keeps up</h3><p>Dynamic difficulty sets the AI’s pace from your own laps, from Relaxed to Challenging.</p></li>
+        <li><h3>Cameras</h3><p>Race from the classic view or a follow camera, or save your own camera angles for each track.</p></li>
+        <li><h3>Sound</h3><p>New engine sounds, rain and thunder, and trackside crowds, birds, and water.</p></li>
+        <li><h3>Replays &amp; rewind</h3><p>Races are saved automatically, with an optional 30-second rewind.</p></li>
+        <li><h3>Multiplayer</h3><p>Hotseat multiplayer for up to 6 players on the same PC, plus an experimental online mode for racing with friends.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section container" id="cars" aria-labelledby="cars-title">
+    <h2 id="cars-title">Community-made cars</h2>
+    <p class="cars-intro">Classic GeneRally cars are built from at most 40 triangles.</p>
+    <p class="cars-intro cars-intro-sub">Find more cars on the <a href="https://forum.generally-racers.com/viewforum.php?f=7" target="_blank" rel="noopener">GeneRally International Forum</a>.</p>
+    <ul class="cars">
+      <li>
+        <figure>
+          <div class="car-shot" data-slot="car-rally-70s" data-kind="product" data-alt="A green and white Lancia Stratos on a snowy Monte Carlo rally stage.">
+            <img src="images/car-rally-70s-800.webp" srcset="images/car-rally-70s-480.webp 480w, images/car-rally-70s-800.webp 800w, images/car-rally-70s-1200.webp 1200w"
+                 sizes="(min-width: 1440px) 304px, (min-width: 60rem) calc((100vw - 224px) / 4), calc((100vw - 48px) / 2)"
+                 width="1200" height="1200" loading="lazy" alt="A green and white Lancia Stratos on a snowy Monte Carlo rally stage.">
+            <span class="slot-label">Lancia Stratos</span>
+          </div>
+          <figcaption><b>Lancia Stratos</b><span class="num">40 triangles</span></figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <div class="car-shot" data-slot="car-rally-90s" data-kind="product" data-alt="A blue Subaru Impreza WRC on a snow stage.">
+            <img src="images/car-rally-90s-800.webp" srcset="images/car-rally-90s-480.webp 480w, images/car-rally-90s-800.webp 800w, images/car-rally-90s-1200.webp 1200w"
+                 sizes="(min-width: 1440px) 304px, (min-width: 60rem) calc((100vw - 224px) / 4), calc((100vw - 48px) / 2)"
+                 width="1200" height="1200" loading="lazy" alt="A blue Subaru Impreza WRC on a snow stage.">
+            <span class="slot-label">Subaru Impreza WRC</span>
+          </div>
+          <figcaption><b>Subaru Impreza WRC</b><span class="num">38 triangles</span></figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <div class="car-shot" data-slot="car-le-mans" data-kind="product" data-alt="A red Toyota GT-One on the straight at Le Mans.">
+            <img src="images/car-le-mans-800.webp" srcset="images/car-le-mans-480.webp 480w, images/car-le-mans-800.webp 800w, images/car-le-mans-1200.webp 1200w"
+                 sizes="(min-width: 1440px) 304px, (min-width: 60rem) calc((100vw - 224px) / 4), calc((100vw - 48px) / 2)"
+                 width="1200" height="1200" loading="lazy" alt="A red Toyota GT-One on the straight at Le Mans.">
+            <span class="slot-label">Toyota GT-One</span>
+          </div>
+          <figcaption><b>Toyota GT-One</b><span class="num">40 triangles</span></figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <div class="car-shot" data-slot="car-formula" data-kind="product" data-alt="A blue and yellow Renault R25 racing a Ferrari at Spa.">
+            <img src="images/car-formula-800.webp" srcset="images/car-formula-480.webp 480w, images/car-formula-800.webp 800w, images/car-formula-1200.webp 1200w"
+                 sizes="(min-width: 1440px) 304px, (min-width: 60rem) calc((100vw - 224px) / 4), calc((100vw - 48px) / 2)"
+                 width="1200" height="1200" loading="lazy" alt="A blue and yellow Renault R25 racing a Ferrari at Spa.">
+            <span class="slot-label">Renault R25</span>
+          </div>
+          <figcaption><b>Renault R25</b><span class="num">38 triangles</span></figcaption>
+        </figure>
+      </li>
+    </ul>
+
+    <p class="cars-intro cars-hd-intro">HD models of the same cars use up to 128 triangles.</p>
+    <ul class="cars">
+      <li>
+        <figure>
+          <div class="car-shot" data-slot="car-hd-rally-70s" data-kind="product" data-alt="A Lancia Stratos on a Finnish gravel stage between the trees.">
+            <img src="images/car-hd-rally-70s-800.webp" srcset="images/car-hd-rally-70s-480.webp 480w, images/car-hd-rally-70s-800.webp 800w, images/car-hd-rally-70s-1200.webp 1200w"
+                 sizes="(min-width: 1440px) 304px, (min-width: 60rem) calc((100vw - 224px) / 4), calc((100vw - 48px) / 2)"
+                 width="1200" height="1200" loading="lazy" alt="A Lancia Stratos on a Finnish gravel stage between the trees.">
+            <span class="slot-label">Lancia Stratos</span>
+          </div>
+          <figcaption><b>Lancia Stratos</b><span class="num">HD · 128 triangles</span></figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <div class="car-shot" data-slot="car-hd-rally-90s" data-kind="product" data-alt="A blue Subaru Impreza WRC alongside a white rival on gravel.">
+            <img src="images/car-hd-rally-90s-800.webp" srcset="images/car-hd-rally-90s-480.webp 480w, images/car-hd-rally-90s-800.webp 800w, images/car-hd-rally-90s-1200.webp 1200w"
+                 sizes="(min-width: 1440px) 304px, (min-width: 60rem) calc((100vw - 224px) / 4), calc((100vw - 48px) / 2)"
+                 width="1200" height="1200" loading="lazy" alt="A blue Subaru Impreza WRC alongside a white rival on gravel.">
+            <span class="slot-label">Subaru Impreza WRC</span>
+          </div>
+          <figcaption><b>Subaru Impreza WRC</b><span class="num">HD · 128 triangles</span></figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <div class="car-shot" data-slot="car-hd-le-mans" data-kind="product" data-alt="A red and white Toyota GT-One passing the pit wall at Le Mans.">
+            <img src="images/car-hd-le-mans-800.webp" srcset="images/car-hd-le-mans-480.webp 480w, images/car-hd-le-mans-800.webp 800w, images/car-hd-le-mans-1200.webp 1200w"
+                 sizes="(min-width: 1440px) 304px, (min-width: 60rem) calc((100vw - 224px) / 4), calc((100vw - 48px) / 2)"
+                 width="1200" height="1200" loading="lazy" alt="A red and white Toyota GT-One passing the pit wall at Le Mans.">
+            <span class="slot-label">Toyota GT-One</span>
+          </div>
+          <figcaption><b>Toyota GT-One</b><span class="num">HD · 128 triangles</span></figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <div class="car-shot" data-slot="car-hd-formula" data-kind="product" data-alt="A Renault R25 leading a Ferrari past the grandstand at Spa.">
+            <img src="images/car-hd-formula-800.webp" srcset="images/car-hd-formula-480.webp 480w, images/car-hd-formula-800.webp 800w, images/car-hd-formula-1200.webp 1200w"
+                 sizes="(min-width: 1440px) 304px, (min-width: 60rem) calc((100vw - 224px) / 4), calc((100vw - 48px) / 2)"
+                 width="1200" height="1200" loading="lazy" alt="A Renault R25 leading a Ferrari past the grandstand at Spa.">
+            <span class="slot-label">Renault R25</span>
+          </div>
+          <figcaption><b>Renault R25</b><span class="num">HD · 128 triangles</span></figcaption>
+        </figure>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section container" id="download" aria-labelledby="download-title">
+    <div class="split-text">
+      <h2 id="download-title">Download</h2>
+      <p>Download the Windows x64 or Linux x64 ZIP from GitHub. Extract the whole folder and play. ReverseRally checks for updates automatically and lets you install them from the main menu. On macOS, <a href="https://github.com/reverserally/reverserally/blob/main/docs/SETUP.md">build from source</a>.</p>
+      <a class="btn btn-primary" data-link="download" href="https://github.com/reverserally/reverserally/releases/latest">Download from GitHub</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-row">
+    <p>ReverseRally is heavily inspired by <a href="https://gene-rally.com/" target="_blank" rel="noopener">GeneRally</a>, created by Hannu and Jukka Räbinä.</p>
+    <ul class="footer-links">
+      <li><a data-link="repo" href="https://github.com/reverserally/reverserally">GitHub</a></li>
+      <li><a data-link="releases" href="https://github.com/reverserally/reverserally/releases">Releases</a></li>
+      <li><a data-link="discord" href="https://discord.gg/8QF97FZmk3">Discord</a></li>
+    </ul>
+  </div>
+</footer>
+
+<dialog class="trailer" aria-label="ReverseRally trailer" closedby="any">
+  <form method="dialog">
+    <a target="_blank" rel="noopener">Watch on YouTube</a>
+    <button class="btn btn-quiet" autofocus>Close</button>
+  </form>
+  <iframe title="ReverseRally trailer" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+</dialog>
+
+<script>
+/* Keep the direct link usable without JavaScript and load YouTube only on request. */
+(function () {
+  var link = document.querySelector(".watch-trailer");
+  var dialog = document.querySelector(".trailer");
+  if (!dialog.showModal) return;
+  var player = dialog.querySelector("iframe");
+  var video = new URL(link.href).searchParams.get("v");
+  dialog.querySelector("a").href = link.href;
+  link.setAttribute("aria-haspopup", "dialog");
+  link.addEventListener("click", function (event) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    dialog.showModal();
+    player.src = "https://www.youtube-nocookie.com/embed/" + video + "?autoplay=1&playsinline=1&rel=0";
+  });
+  dialog.addEventListener("close", function () { player.removeAttribute("src"); });
+})();
+/* Links: change the public repo here once; every data-link follows it. */
+(function () {
+  var repo = "https://github.com/reverserally/reverserally";
+  var links = {
+    repo: repo,
+    download: repo + "/releases/latest",
+    releases: repo + "/releases",
+    discord: "https://discord.gg/8QF97FZmk3"
+  };
+  document.querySelectorAll("[data-link]").forEach(function (a) {
+    var href = links[a.getAttribute("data-link")];
+    if (href) a.href = href;
+  });
+})();
+/* Screens gallery: advances every 6 seconds while on screen. It pauses on
+   hover, on focus and with its button, and never runs under reduced motion.
+   Without JS every slide shows in order. */
+(function () {
+  var gallery = document.querySelector("[data-gallery]");
+  if (!gallery) return;
+  var bar = gallery.querySelector(".gallery-bar");
+  var toggle = gallery.querySelector("[data-loop-toggle]");
+  var tabs = [].slice.call(gallery.querySelectorAll("[role=tab]"));
+  var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute("aria-controls")); });
+  var motion = matchMedia("(prefers-reduced-motion: reduce)");
+  var s = { seen: false, hover: false, focus: false, held: motion.matches };
+  var current = 0, timer = 0;
+  function select(i, focus) {
+    current = (i + tabs.length) % tabs.length;
+    tabs.forEach(function (t, j) {
+      var on = j === current;
+      t.setAttribute("aria-selected", on);
+      t.tabIndex = on ? 0 : -1;
+      panels[j].classList.toggle("is-current", on);
+      panels[j].inert = !on;
+    });
+    if (focus) tabs[current].focus();
+    sync();
+  }
+  function sync() {
+    clearTimeout(timer);
+    var run = s.seen && !s.hover && !s.focus && !s.held;
+    if (run) timer = setTimeout(function () { select(current + 1); }, 6000);
+    toggle.textContent = s.held ? "Play" : "Pause";
+  }
+  toggle.addEventListener("click", function () { s.held = !s.held; sync(); });
+  motion.addEventListener("change", function () { s.held = motion.matches || s.held; sync(); });
+  [["pointerenter", "hover", true], ["pointerleave", "hover", false], ["focusin", "focus", true], ["focusout", "focus", false]].forEach(function (e) {
+    gallery.addEventListener(e[0], function () { s[e[1]] = e[2]; sync(); });
+  });
+  /* Load the later slides only once the gallery is close to the screen. */
+  new IntersectionObserver(function (entries) {
+    if (!entries[0].isIntersecting) return;
+    panels.forEach(function (p) { var img = p.querySelector("img"); if (img) img.loading = "eager"; });
+  }, { rootMargin: "600px 0px" }).observe(gallery);
+  new IntersectionObserver(function (entries) { s.seen = entries[0].isIntersecting; sync(); }, { threshold: 0.4 }).observe(gallery);
+  tabs.forEach(function (t, i) {
+    panels[i].setAttribute("role", "tabpanel");
+    panels[i].tabIndex = 0;
+    panels[i].setAttribute("aria-labelledby", t.id);
+    t.addEventListener("click", function () { select(i); });
+    t.addEventListener("keydown", function (e) {
+      var n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (n === undefined) return;
+      e.preventDefault();
+      select(n, true);
+    });
+  });
+  gallery.classList.add("is-gallery");
+  bar.hidden = false;
+  select(0);
+})();
+</script>
+<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
+</body>
+</html>

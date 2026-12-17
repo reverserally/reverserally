@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReverseRally preview batch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "items"],
+  "properties": {
+    "schema": { "const": 1 },
+    "items": {
+      "type": "array", "minItems": 1, "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "path", "size", "output"],
+        "properties": {
+          "kind": { "enum": ["car", "track"] },
+          "path": { "type": "string", "minLength": 1 },
+          "size": { "type": "integer", "minimum": 32, "maximum": 512 },
+          "output": { "type": "string", "pattern": "^[a-zA-Z0-9_-]{1,80}[.]png$" },
+          "index": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "view": { "enum": ["map", "camera"], "default": "map" },
+          "model": { "enum": ["auto", "sd", "hd"] },
+          "primary_color": { "$ref": "#/$defs/rgb" },
+          "secondary_color": { "$ref": "#/$defs/rgb" }
+        },
+        "if": { "properties": { "kind": { "const": "car" } } },
+        "then": { "required": ["index"], "properties": { "view": false } },
+        "else": { "properties": { "index": false, "model": false, "primary_color": false, "secondary_color": false } }
+      }
+    }
+  },
+  "$defs": {
+    "rgb": {
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "items": { "type": "integer", "minimum": 0, "maximum": 255 }
+    }
+  }
+}

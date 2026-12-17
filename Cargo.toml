@@ -1,0 +1,338 @@
+[package]
+name = "reverserally-game"
+default-run = "reverserally-game"
+license-file = "LICENSE"
+repository = "https://github.com/reverserally/reverserally"
+version = "1.0.0"
+edition.workspace = true
+rust-version.workspace = true
+autotests = false
+
+[workspace]
+members = [
+    "crates/test-identity",
+    "crates/physics",
+    "crates/engine",
+    "crates/net",
+    "crates/editor-core",
+    "crates/visual",
+    "crates/core",
+    "crates/audio",
+    "crates/editor",
+    "crates/race-ui",
+    "crates/render",
+    "crates/menu",
+    "xtask",
+]
+default-members = [
+    ".",
+    "crates/physics",
+    "crates/engine",
+    "crates/net",
+    "crates/editor-core",
+    "crates/visual",
+    "crates/core",
+    "crates/audio",
+    "crates/editor",
+    "crates/race-ui",
+    "crates/render",
+    "crates/menu",
+    "xtask",
+]
+resolver = "3"
+
+# Only reverserally-game carries the release version; see `release::VERSION`.
+[workspace.package]
+edition = "2024"
+rust-version = "1.98.1"
+
+# A suppression must be an `#[expect]`, so it fails once the lint no longer fires,
+# and must say why. Inner `#![allow]` stays available for generated files.
+[workspace.lints.clippy]
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/linked.rs"
+test = false
+
+[[example]]
+name = "android-spike"
+path = "src/android_spike.rs"
+crate-type = ["cdylib"]
+required-features = ["android-spike"]
+
+[package.metadata.android]
+package = "com.reverserally.aispike"
+apk_name = "reverserally-android-spike"
+assets = ".tools/android-spike-assets"
+build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.sdk]
+min_sdk_version = 28
+target_sdk_version = 35
+
+[package.metadata.android.application]
+has_code = true
+label = "ReverseRally Race"
+theme = "@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+
+[package.metadata.android.application.activity]
+name = "com.reverserally.aispike.AssetActivity"
+orientation = "landscape"
+config_changes = "orientation|keyboardHidden|screenSize"
+
+[[package.metadata.android.uses_feature]]
+name = "android.hardware.vulkan.level"
+required = true
+version = 1
+
+# One integration harness keeps the existing suites without five separate links.
+[[test]]
+name = "native"
+path = "tests/native.rs"
+
+# Disable empty test harnesses where specified. Clippy checks every target.
+[[bin]]
+name = "native-replay-inspect"
+test = false
+bench = false
+
+[[bin]]
+name = "native-gr2-ai"
+test = false
+bench = false
+
+[[bin]]
+name = "native-gr2-traffic"
+test = false
+bench = false
+
+[[bin]]
+name = "native-lan-test"
+bench = false
+
+[[bin]]
+name = "native-four-car-test"
+test = false
+bench = false
+
+[[bin]]
+name = "native-eos-probe"
+bench = false
+
+[[bin]]
+name = "native-default-benchmark"
+bench = false
+
+[[bin]]
+name = "native-terrain"
+bench = false
+
+[[bin]]
+name = "reverserally-server"
+bench = false
+
+[[bin]]
+name = "native-package"
+test = false
+bench = false
+
+[[bin]]
+name = "native-director"
+required-features = ["graphics"]
+test = false
+bench = false
+
+[[bin]]
+name = "wasm-spike"
+path = "web/src/main.rs"
+required-features = ["wasm-fixture"]
+test = false
+bench = false
+
+[features]
+default = ["graphics"]
+# The host fixture generator stays renderer-free; neither target is built by default.
+wasm-fixture = []
+wasm-spike = ["wasm-fixture", "dep:bevy", "reverserally-engine/wasm-spike", "reverserally-visual/wasm-spike"]
+android-spike = [
+    "graphics",
+    "reverserally-engine/android-spike",
+    "reverserally-visual/android-spike",
+    "reverserally-editor-core/android-spike",
+    "reverserally-core/android-spike",
+    "reverserally-race-ui?/android-spike",
+    "reverserally-render?/android-spike",
+    "reverserally-menu?/android-spike",
+]
+ai-profile = [
+    "reverserally-engine/ai-profile",
+    "reverserally-core/ai-profile",
+    "reverserally-audio?/ai-profile",
+    "reverserally-editor?/ai-profile",
+    "reverserally-race-ui?/ai-profile",
+    "reverserally-render?/ai-profile",
+    "reverserally-menu?/ai-profile",
+]
+# Desktop graphics builds include the editor (build.rs sets cfg(editor)).
+graphics = [
+    "reverserally-engine/graphics",
+    "reverserally-visual/graphics",
+    "reverserally-core/graphics",
+    "dep:reverserally-audio",
+    "dep:reverserally-editor",
+    "dep:reverserally-race-ui",
+    "dep:reverserally-render",
+    "dep:reverserally-menu",
+    "dep:bevy",
+    "dep:bevy_anti_alias",
+    "dep:hound",
+    "dep:rodio",
+    "dep:winit",
+    "dep:arboard",
+    "dep:rfd",
+    "dep:bevy_egui",
+]
+
+[workspace.dependencies]
+bevy_anti_alias = { version = "=0.19.1", default-features = false }
+image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png", "bmp"] }
+anyhow = "1"
+smallvec = "=1.16.2"
+clap = { version = "4", features = ["derive"] }
+crossbeam-channel = "0.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+bevy = { version = "=0.19.1", default-features = false, features = [
+  "std", "async_executor", "bevy_asset", "bevy_color",
+  "bevy_core_pipeline", "bevy_pbr", "bevy_render", "bevy_image", "bevy_mesh",
+  "bevy_camera", "bevy_light", "bevy_shader", "bevy_text", "bevy_ui",
+  "bevy_ui_render", "bevy_window", "bevy_winit", "bevy_log", "default_font",
+  "png"
+] }
+sha2 = "0.10.9"
+getrandom = "0.4.3"
+glam = "=0.32.1"
+hound = { version = "3.5.1" }
+rusqlite = { version = "0.40.2", features = ["bundled"] }
+wasm-bindgen = "0.2"
+png = "=0.18.1"
+lzma-rs = "=0.3.0"
+zip = { version = "=9.4.2", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+serde_path_to_error = "0.1.20"
+semver = "1.0.28"
+eos-sys = "=0.1.1"
+libloading = "=0.8.9"
+snow = { version = "=0.10.0", default-features = false, features = ["std", "default-resolver", "use-getrandom", "use-curve25519", "use-chacha20poly1305", "use-sha2"] }
+zstd = { version = "0.13", default-features = false }
+filedescriptor = "0.8.3"
+ureq = { version = "=3.5.2", default-features = false, features = ["rustls"] }
+ring = "0.17.14"
+base64 = "0.23.1"
+libc = "0.2"
+windows = { version = "=0.62.2", features = ["Win32_Graphics_Dxgi"] }
+wgpu = { version = "=29.0.4", default-features = false }
+rodio = { version = "=0.22.2", default-features = false }
+rfd = "=0.17.2"
+bevy_egui = { version = "=0.42.0", default-features = false, features = ["render", "default_fonts"] }
+jni = "=0.21.1"
+web-sys = { version = "0.3", features = ["Window", "Document", "Element"] }
+
+[dependencies]
+reverserally-engine = { path = "crates/engine", default-features = false }
+reverserally-visual = { path = "crates/visual", default-features = false }
+reverserally-audio = { path = "crates/audio", optional = true }
+reverserally-race-ui = { path = "crates/race-ui", optional = true }
+reverserally-render = { path = "crates/render", optional = true }
+reverserally-menu = { path = "crates/menu", optional = true }
+bevy_anti_alias = { workspace = true, optional = true }
+image = { workspace = true }
+anyhow = { workspace = true }
+smallvec = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+bevy = { workspace = true, optional = true }
+sha2 = { workspace = true }
+getrandom = { workspace = true }
+glam = { workspace = true }
+hound = { workspace = true, optional = true }
+rodio = { workspace = true, optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+reverserally-net = { path = "crates/net" }
+reverserally-editor-core = { path = "crates/editor-core" }
+reverserally-core = { path = "crates/core", default-features = false }
+rusqlite = { workspace = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+reverserally-core = { path = "crates/core", default-features = false, features = ["test-support"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Native Wayland windows and clipboard; winit uses X11 when no Wayland display is set.
+# Load libwayland at runtime so X11-only systems need no Wayland libraries.
+winit = { version = "=0.30.13", optional = true, default-features = false, features = ["wayland-dlopen"] }
+arboard = { version = "=3.7.0", default-features = false, optional = true, features = ["wayland-data-control"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = { workspace = true }
+web-sys = { workspace = true }
+
+[target.'cfg(all(not(target_os = "android"), not(target_arch = "wasm32")))'.dependencies]
+# The desktop bridge validates the shipped contracts and parses HTTP/1.1.
+boon = "0.6.1"
+httparse = "1.10.1"
+reverserally-editor = { path = "crates/editor", optional = true }
+winit = { version = "=0.30.13", optional = true, default-features = false }
+arboard = { version = "=3.7.0", default-features = false, optional = true }
+rfd = { version = "=0.17.2", optional = true }
+bevy_egui = { version = "=0.42.0", optional = true, default-features = false, features = ["render", "default_fonts"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "=0.21.1"
+
+[profile.dev]
+opt-level = 1
+debug = 0
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+# Local optimised builds and benchmarks: parallel codegen and incremental rebuilds.
+codegen-units = 16
+incremental = true
+
+[profile.dist]
+# Shipped desktop packages: compile each crate as one unit to reduce binary size.
+inherits = "release"
+codegen-units = 1
+incremental = false
+
+[profile.dist-server]
+# The add-on server ships separately and delegates rendering to the game.
+inherits = "dist"
+opt-level = "s"
+lto = "thin"
+strip = "symbols"
+
+# Keep the running task tool out of the outputs that its verification rebuilds.
+[profile.xtask]
+inherits = "dev"
+
+# Verification's Clippy stages. Cargo locks each profile's build directory, so a
+# separate profile lets them run beside the test build in the same build slot.
+[profile.lint]
+inherits = "dev"
+
+[build-dependencies]
+pulldown-cmark = { version = "0.12", default-features = false, features = ["html"] }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10.9"
+winresource = "0.1.34"

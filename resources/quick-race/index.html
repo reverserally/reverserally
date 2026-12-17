@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Race · ReverseRally</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/add-ons.css">
+<style>
+  main { width: min(840px, 100% - 32px); margin: clamp(16px, 5vh, 52px) auto }
+  h1 { font-size: clamp(28px, 6vw, 40px); margin: 24px 0 20px }
+  fieldset { margin: 0; border: 0; padding: 0; min-width: 0 }
+  .previews, .settings { display: grid; gap: 16px }
+  .previews { grid-template-columns: 3fr 2fr }
+  .settings { grid-template-columns: 2fr 1fr 1fr; margin-top: 16px }
+  .previews label, .settings, #results { padding: 16px; background: var(--panel) }
+  label { min-width: 0; font-size: .875rem }
+  select, input { min-width: 0; width: 100%; padding: 9px 10px; font-size: 1rem; margin-top: 6px }
+  .picture { height: clamp(165px, 24vw, 228px); display: grid; place-items: center;
+             margin-bottom: 12px; overflow: hidden }
+  .picture > * { grid-area: 1 / 1 }
+  .picture img { height: 100%; width: 100%; min-height: 0; min-width: 0; object-fit: contain }
+  #car-image { padding: 14px }
+  .actions { display: flex; align-items: center; gap: 12px; margin-top: 18px; justify-content: space-between }
+  button { background: var(--accent); color: var(--paper); padding: 12px 28px; white-space: nowrap }
+  button:hover:enabled, button:focus-visible { background: var(--ink) }
+  #status { color: var(--secondary); font-size: .9375rem; margin: 0; overflow-wrap: anywhere }
+  #results { margin-top: 18px }
+  h2 { margin: 0 0 10px; font-size: 20px; overflow-wrap: anywhere }
+  table { width: 100%; text-align: left; border-collapse: collapse }
+  th, td { padding: 8px 4px; border-top: 1px solid var(--rule) }
+  td:nth-child(2) { overflow-wrap: anywhere }
+  th:last-child, td:last-child { text-align: right; font-variant-numeric: tabular-nums }
+  @media (max-width: 600px) {
+    .previews { grid-template-columns: 1fr }
+    .settings { grid-template-columns: 1fr 1fr }
+    .settings label:first-child { grid-column: 1 / -1 }
+    .actions { flex-direction: column; align-items: stretch }
+    .picture { height: 144px }
+    table { font-size: .8125rem }
+  }
+</style>
+<main>
+  <header class="wordmark">ReverseRally</header>
+  <h1>Quick Race</h1>
+  <form>
+    <fieldset disabled>
+      <div class="previews">
+        <label>
+          <span class="picture"><img id="track-image" hidden alt=""><span></span></span>
+          Track<select id="track" required></select>
+        </label>
+        <label>
+          <span class="picture"><img id="car-image" hidden alt=""><span></span></span>
+          Car<select id="car" required></select>
+        </label>
+      </div>
+      <div class="settings">
+        <label>Driver<select id="driver"><option value="">Guest</option></select></label>
+        <label>AI opponents<select id="opponents"></select></label>
+        <label>Laps<input id="laps" type="number" min="1" max="999" value="3" required></label>
+      </div>
+      <div class="actions">
+        <p id="status" role="status">Loading cars and tracks…</p>
+        <button>Start race</button>
+      </div>
+    </fieldset>
+  </form>
+  <section id="results" hidden>
+    <h2></h2>
+    <table>
+      <thead><tr><th>Place</th><th>Driver</th><th>Laps</th><th>Best lap</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+<script type="module">
+  // Copy this folder and use --addon-dir to try changes. The server supplies
+  // a private link for each add-on. Keep the token out of requests to other sites.
+  const token = location.hash.slice(1)
+  const find = selector => document.querySelector(selector)
+  const form = find('form')
+  const fields = find('fieldset')
+  const status = find('#status')
+  const track = find('#track')
+  const car = find('#car')
+  const driver = find('#driver')
+  const opponents = find('#opponents')
+
+  async function api(path, body) {
+    const headers = { Authorization: 'Bearer ' + token }
+    const options = { headers }
+    if (body) {
+      options.method = 'POST'
+      headers['Content-Type'] = 'application/json'
+      options.body = JSON.stringify(body)
+    }
+    const response = await fetch('/api/v1/' + path, options)
+    if (response.status === 401) throw new Error('Reopen this add-on from the current server window.')
+    if (!response.ok) throw new Error((await response.json()).error)
+    return response
+  }
+
+  // Fetch only the selected images. A slow response for a previous selection
+  // must never replace a newer one. A track map also works without a GPU.
+  async function preview(select) {
+    const image = find('#' + select.id + '-image')
+    const hint = image.nextElementSibling
+    const id = select.value
+    if (image.src) URL.revokeObjectURL(image.src)
+    image.hidden = true
+    hint.textContent = 'Loading preview…'
+    const path = 'previews/' + id + '.png'
+    try {
+      let response
+      try {
+        response = await api(path)
+      } catch (error) {
+        if (select !== track || id !== select.value) throw error
+        response = await api(path + '?view=map')
+      }
+      const blob = await response.blob()
+      if (select.value !== id) return
+      image.src = URL.createObjectURL(blob)
+      image.hidden = false
+      hint.textContent = ''
+    } catch {
+      if (select.value === id) hint.textContent = 'Preview unavailable'
+    }
+  }
+
+  function describeDriver() {
+    status.textContent = driver.value ? 'This race counts toward your profile statistics.'
+                                      : 'Guest races leave profile statistics unchanged.'
+  }
+
+  async function load() {
+    const { cars, tracks } = await (await api('catalog')).json()
+    const { profiles } = await (await api('profiles')).json()
+    if (!cars.length || !tracks.length) throw new Error('Add cars and tracks to the game, then restart the server.')
+    for (const item of tracks) track.add(new Option(item.name + ' · ' + item.group, item.id))
+    for (const item of cars) car.add(new Option(item.name + ' · ' + item.group, item.id))
+    for (const profile of profiles) {
+      if (profile.controller === 'human') driver.add(new Option(profile.name, profile.profile_id))
+    }
+    function selectTrack() {
+      const course = tracks[track.selectedIndex]
+      const max = course.ai_route ? Math.min(5, course.grid_slots - 1) : 0
+      const count = opponents.value === '' ? 3 : Number(opponents.value)
+      opponents.replaceChildren(new Option('None', '0'))
+      for (let i = 1; i <= max; i++) opponents.add(new Option(i, i))
+      opponents.selectedIndex = Math.max(0, Math.min(count, max))
+      preview(track)
+    }
+    track.onchange = selectTrack
+    car.onchange = () => preview(car)
+    driver.onchange = describeDriver
+    selectTrack()
+    preview(car)
+    describeDriver()
+    fields.disabled = false
+  }
+
+  // The result lists drivers in grid order. Use the game's scored order and
+  // timing, including any retirements, instead of calculating places here.
+  function showResults(result) {
+    find('h2').textContent = 'Results · ' + result.track.name
+    const table = find('tbody')
+    table.replaceChildren()
+    for (const entry of result.participants.sort((a, b) => a.display_order - b.display_order)) {
+      const row = table.insertRow()
+      const best = entry.best_lap_ticks === null ? '—' : (entry.best_lap_ticks / result.tick_rate_hz).toFixed(2) + ' s'
+      for (const value of [entry.position ?? 'DNF', entry.name, entry.completed_laps, best]) {
+        row.insertCell().textContent = value
+      }
+    }
+    find('#results').hidden = false
+  }
+
+  form.onsubmit = async event => {
+    event.preventDefault()
+    if (fields.disabled) return
+    fields.disabled = true
+    find('#results').hidden = true
+    status.textContent = 'Starting ReverseRally…'
+    try {
+      // Only a selected profile gets a saved ID. Guest and AI drivers get
+      // new IDs and the same car as the player for a one-make race.
+      const player = driver.value ? { profile_id: driver.value } : { profile_id: crypto.randomUUID(), name: 'Guest' }
+      const roster = [{ ...player, car: car.value, controller: 'human' }]
+      for (let i = 1; i <= Number(opponents.value); i++) {
+        roster.push({ profile_id: crypto.randomUUID(), name: 'Rival ' + i, car: car.value, controller: 'ai' })
+      }
+      const request_id = crypto.randomUUID()
+      const request = { schema: 1, request_id, track: track.value, laps: find('#laps').valueAsNumber, roster }
+      let race = await (await api('race', request)).json()
+      status.textContent = 'Race in progress. Return here after leaving the race.'
+      while (race.status === 'running') {
+        await new Promise(resolve => setTimeout(resolve, 1000))
+        race = await (await api('race')).json()
+        if (race.request_id !== request_id) throw new Error('Another race started in this add-on.')
+      }
+      if (race.status === 'failed') throw new Error(race.error)
+      if (race.status === 'completed') showResults(race.result)
+      status.textContent = race.status === 'completed' ? 'Race complete.' : 'Race abandoned.'
+    } catch (error) {
+      status.textContent = error.message
+    } finally {
+      fields.disabled = false
+    }
+  }
+
+  load().catch(error => { status.textContent = error.message })
+</script>
+</html>

@@ -1,0 +1,342 @@
+{
+  "executable": "reverserally.exe",
+  "files": {
+    "Barlow-LICENSE.txt": {
+      "bytes": 4470,
+      "sha256": "b4cc842153e834885f3f9385ce26de4e1213d3ffbe473a6c0519e5522a8e3608"
+    },
+    "FiraMono-LICENSE.txt": {
+      "bytes": 4479,
+      "sha256": "99bfb7c1e845b79d1031fcf37e678178eb4a8c7cc74a3f218ddf7223083a6fcd"
+    },
+    "README.md": {
+      "bytes": 9677,
+      "sha256": "39f09c1263fe9f2630792ad61c8ba7fce640f26a7dc6d5df987be6fd70274ae7"
+    },
+    "assets/cars/RR/Aeon Battle.car": {
+      "bytes": 8072,
+      "sha256": "af16bf99150e7fac1fcfe36b62c22a1c75d0408b2d7aba000a70ce6cec9d552d"
+    },
+    "assets/cars/RR/Aeon Cars.car": {
+      "bytes": 14792,
+      "sha256": "2d436547822f181a32d67f8480ab464180f380b9d1cd249be9cd038ef2a74f7d"
+    },
+    "assets/cars/RR/Aeon Rally Cars.car": {
+      "bytes": 10760,
+      "sha256": "b85742a061c78fa96b7df0c51f6f37f2bc9812f2343ec26423b726a581fcde10"
+    },
+    "assets/cars/RR/ReverseRally.car": {
+      "bytes": 130645,
+      "sha256": "f08495c99c8531697fb0a7c61e2ba047bad636361d7f7732be9ddaa34be06be1"
+    },
+    "assets/palettes/RR/README.md": {
+      "bytes": 1647,
+      "sha256": "cc62da27857d5c8d1794d4b5d33705df3408eb2eea704053460849349a63d39a"
+    },
+    "assets/palettes/RR/ReverseRally.pal": {
+      "bytes": 1048,
+      "sha256": "7036cbb0c6dda90af9248ef910fc27b70fa9eba327a9c54808c8984010d64979"
+    },
+    "assets/palettes/RR/rr-default.gpl": {
+      "bytes": 4472,
+      "sha256": "c3095b2b7beef93fa897d0cb7b1a76073be1eb05f0d5090a22ed0fceb3b92efc"
+    },
+    "assets/sounds/README.md": {
+      "bytes": 2705,
+      "sha256": "0e76de404bc068c66c078f0e2e005289618d6f8c08344eee9ce9c8b78ff16547"
+    },
+    "assets/sounds/RR/README.md": {
+      "bytes": 4519,
+      "sha256": "58e301d3211965282ef709a5410358dfbe96fe9561cba6d2e874f50f960229f9"
+    },
+    "assets/sounds/RR/build-sound-pack.mjs": {
+      "bytes": 20206,
+      "sha256": "37ccf8209aa97854341085d51fe3265875d92aa2325731daeba2ce04050c9bbe"
+    },
+    "assets/sounds/RR/damage.wav": {
+      "bytes": 7100,
+      "sha256": "99a38083c6208e3cc87dfffdf8ec6a5cbc0f41666e8d140d7e87885c702392a0"
+    },
+    "assets/sounds/RR/ding.wav": {
+      "bytes": 30914,
+      "sha256": "c13959639d37dcf46400688a3b88abd1669a24f3117e3050f07f4c4502f2c331"
+    },
+    "assets/sounds/RR/engine.wav": {
+      "bytes": 90764,
+      "sha256": "292debfafb623e19ee1c19d9e4b23c18a8a9cdf9f020b3bc98aaab3613a98e04"
+    },
+    "assets/sounds/RR/skid.wav": {
+      "bytes": 198494,
+      "sha256": "172e1176395abac4b1d70ac1f0d63c52606a070665c402369807926836a676c7"
+    },
+    "assets/sounds/RR/yeah.wav": {
+      "bytes": 110294,
+      "sha256": "d6721a8e9355474aeb423fb0fbbfc94b8854d460ec6d10e479f9836c9bb1f562"
+    },
+    "assets/terrain-tools/GCC-Runtime-Exception.txt": {
+      "bytes": 3395,
+      "sha256": "8a9b812a337f5f1ab8960aa1c53e436342ff3b14696550e28196cb4ebbe99997"
+    },
+    "assets/terrain-tools/GPL-3.0.txt": {
+      "bytes": 35821,
+      "sha256": "0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b"
+    },
+    "assets/terrain-tools/LLVM-OpenMP-LICENSE.txt": {
+      "bytes": 20102,
+      "sha256": "dfd74d5f1fd4b880fa1df0e07056f46cf6c0e47f93aa1596cbcb3b9ab23758c8"
+    },
+    "assets/terrain-tools/MoltenVK-LICENSE.txt": {
+      "bytes": 11560,
+      "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5"
+    },
+    "assets/terrain-tools/README.md": {
+      "bytes": 3266,
+      "sha256": "c91eb2e3767888e8e4f65095a09e4d7b5edc660b4a8f5b3498305eb383500898"
+    },
+    "assets/terrain-tools/RealESRGAN-LICENSE.txt": {
+      "bytes": 1548,
+      "sha256": "126200af678030244a882a178778162a96927e7948607d3f055ef3e8b3441e94"
+    },
+    "assets/terrain-tools/RealESRGAN-ncnn-LICENSE.txt": {
+      "bytes": 2274,
+      "sha256": "b14514ee5a83e198178f0cdb7369ca5f12eb2ba8712f23959bb3d4e1fe0a726a"
+    },
+    "assets/terrain-tools/glslang-LICENSE.txt": {
+      "bytes": 22028,
+      "sha256": "2056a0cd1529f8774fa7944a920e1dd8717a641bf952f95033e2a6b72303ad19"
+    },
+    "assets/terrain-tools/libwebp-LICENSE.txt": {
+      "bytes": 1524,
+      "sha256": "fa027f73c8913b96a02ec8576f6984d1d7600b65374ff5715919f84ecf03349d"
+    },
+    "assets/terrain-tools/linux/upstream-20220424/build.json": {
+      "bytes": 460,
+      "sha256": "41a68558dd7aa107e1a17a2724eafd3e5e2a0fdb3e86061641b515750a0a0dde"
+    },
+    "assets/terrain-tools/linux/upstream-20220424/realesrgan-ncnn-vulkan": {
+      "bytes": 11399776,
+      "sha256": "22c2296a39b40cc43ac92615c827ab6d4b60b7142e8cee59f718e3f8e2cdbda9"
+    },
+    "assets/terrain-tools/macos/upstream-20220424/build.json": {
+      "bytes": 468,
+      "sha256": "3a266477e3b12bb699f1cb8e46af2c97c92f26581284de5d36bd2fb0cf065014"
+    },
+    "assets/terrain-tools/macos/upstream-20220424/realesrgan-ncnn-vulkan": {
+      "bytes": 26787080,
+      "sha256": "c1c35d92079085de96b9d547fd7e4464bc8a2e9ccf28d7b8c712d72ade91b7cc"
+    },
+    "assets/terrain-tools/models/realesrgan-x4plus-anime.bin": {
+      "bytes": 8943500,
+      "sha256": "fe01c269cfd10cdef8e018ab66ebe750cf79c7af4d1f9c16c737e1295229bacc"
+    },
+    "assets/terrain-tools/models/realesrgan-x4plus-anime.param": {
+      "bytes": 30290,
+      "sha256": "2b8fb6e0ae4d2d85704ca08c119a2f5ea40add4f2ecd512eb7f4cd44b6127ed4"
+    },
+    "assets/terrain-tools/ncnn-LICENSE.txt": {
+      "bytes": 6513,
+      "sha256": "3a066e39806976fe274a042929523c68821c54bcf73369ed61aae2717edd54e8"
+    },
+    "assets/terrain-tools/stb-LICENSE.txt": {
+      "bytes": 2390,
+      "sha256": "8861071f192d081f7b54920a296628886e706f81803a0c417a00dc04f372208d"
+    },
+    "assets/terrain-tools/windows/llvm21/build.json": {
+      "bytes": 579,
+      "sha256": "685a87d80db12c9305c981a5168f064c9663e12deecb3a25597a0d93b4c217c5"
+    },
+    "assets/terrain-tools/windows/llvm21/libomp.dll": {
+      "bytes": 777728,
+      "sha256": "5e6ac41ed81dff9b41642a2f62cfd4784aa1c7ca1d348bebd08fc54492c94466"
+    },
+    "assets/terrain-tools/windows/llvm21/realesrgan-ncnn-vulkan.exe": {
+      "bytes": 7851008,
+      "sha256": "41b2427e317fa6d91895f5e8b40c28876ba4f26222ce2881cb07f8b5beaf128d"
+    },
+    "assets/tracks/RR/Al-Mahayda-RR.track": {
+      "bytes": 631213,
+      "sha256": "eeddaeda70b6a6e5c48b49000dbacb853d0f118548cbc381695e58ccce01d03a"
+    },
+    "assets/tracks/RR/Aragon.track": {
+      "bytes": 451285,
+      "sha256": "51349926f571d28a7349a3283ed3f6cd08b30f799bb04da9f22a59fae3b8589f"
+    },
+    "assets/tracks/RR/Cadwell_Park.track": {
+      "bytes": 600039,
+      "sha256": "0262c6bd7f39f9caf2822735655e3d93dee49b826237813d799c0f58232bf53f"
+    },
+    "assets/tracks/RR/Mandalika.track": {
+      "bytes": 500403,
+      "sha256": "b8a2e59417bf292e622f8b13aa198531ff93f2f4696d3f71c9bf5147bc2b5495"
+    },
+    "assets/tracks/RR/README.md": {
+      "bytes": 867,
+      "sha256": "fc318f97e9cce825ca36f39d92a074484ed6dd3aec78bb087c0ac45ac845b599"
+    },
+    "assets/tracks/RR/Sokol.track": {
+      "bytes": 397412,
+      "sha256": "95d84873f65310a4ae0d81809923f8c3378085c56ad41b7bb7b8285387f94395"
+    },
+    "assets/tracks/RR/Termas.track": {
+      "bytes": 452041,
+      "sha256": "fb9018e8870f0191059582fb27f9c925b745d376b1dcdea1931ce2c67c96bf4a"
+    },
+    "eos/EOSSDK-Win64-Shipping.dll": {
+      "bytes": 19548600,
+      "sha256": "ab25af350c48856633d671a16e8469277f9acee39186d69fe5b2a26100d738e8"
+    },
+    "eos/ThirdPartyNotices/ThirdPartySoftwareNotice.txt": {
+      "bytes": 141252,
+      "sha256": "9aa38890a43af9304c06ac03f8ba6288bba7373ad73474633b6200caf3198c32"
+    },
+    "eos/x64/xaudio2_9redist.dll": {
+      "bytes": 847440,
+      "sha256": "0e01f400baa09694cacfd2cfbff0d721c17b56785d2d6e29b6fdd117f70ccc1e"
+    },
+    "licenses/dxc/LICENSE-LLVM.txt": {
+      "bytes": 1979,
+      "sha256": "729615317e28dd03907e46f0fc3b5e88f7853cee61d1a1471d2749335516b46f"
+    },
+    "licenses/dxc/LICENSE-MIT.txt": {
+      "bytes": 1093,
+      "sha256": "903df5512f7d02609fed0c780a9b704f5a3eeb6e4d84ebe42a29845c81899a3c"
+    },
+    "licenses/dxc/LICENSE-MS.txt": {
+      "bytes": 13163,
+      "sha256": "734f72f239fe7b07b4c7203f294c1a7ce27095687278bab7e56d630d7c672963"
+    },
+    "licenses/dxc/manifest.json": {
+      "bytes": 1577,
+      "sha256": "2e57a6e9124ce1f4d95aac39cf6cb737b385143492d18713624a5d4bf5c1fad1"
+    },
+    "licenses/editor-fonts/Hack-Regular.txt": {
+      "bytes": 3734,
+      "sha256": "47c0cccbeec7e8614548cc485588b28149e7874188df5f41b36efebcee285c87"
+    },
+    "licenses/editor-fonts/OFL.txt": {
+      "bytes": 4301,
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+    },
+    "licenses/editor-fonts/UFL.txt": {
+      "bytes": 4673,
+      "sha256": "2f0015108d68627bd788d313f529c21ff4da2c2c42a5e1f3883acc83480f9002"
+    },
+    "licenses/editor-fonts/emoji-icon-font-mit-license.txt": {
+      "bytes": 1069,
+      "sha256": "b9d2c1d909aa149996fd4c91dcb92b2362a04431640c1d200959da94caf8cde1"
+    },
+    "reverserally.exe": {
+      "bytes": 124434944,
+      "sha256": "d645859521084c9c14bc59cb2b76b7d77326aabc993708c5b9fc86c640386432"
+    },
+    "settings/profiles/.initialized": {
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    "settings/profiles/default-01.json": {
+      "bytes": 1116,
+      "sha256": "de6f4f49fec9c712e73ac9f0cc55b4db7e968093c6a4a45146479150f5194174"
+    },
+    "settings/profiles/default-02.json": {
+      "bytes": 1108,
+      "sha256": "59f08925a2496082652a252040b574be420d9bb45d8810e51fedbf9100097f87"
+    },
+    "settings/profiles/default-03.json": {
+      "bytes": 1106,
+      "sha256": "dbfe73c394c40a5b2c5bb976cca48547b0e2c41b59fea0b3e59e7dcc2c3af19b"
+    },
+    "settings/profiles/default-04.json": {
+      "bytes": 1107,
+      "sha256": "614885deeb2f7cb0215f88a382139781e82e5aeb4604e81b88128e8b48e41b2f"
+    },
+    "settings/profiles/default-05.json": {
+      "bytes": 1105,
+      "sha256": "80067b15705cd835625d2e1a4245fdb2efc060a9d9c7f81762dd9f34075a8c1b"
+    },
+    "settings/profiles/default-06.json": {
+      "bytes": 1107,
+      "sha256": "e1f3ebb14a5c1a49391b9e03ac546730edc9e964e8bd1cabc3336f61f6227e77"
+    },
+    "settings/profiles/default-07.json": {
+      "bytes": 1104,
+      "sha256": "2779c453e4b5f4812c413e9499d6a5d8d38435320c83ff39ecce40253db257cf"
+    },
+    "settings/profiles/default-08.json": {
+      "bytes": 1106,
+      "sha256": "64fcdfd419d152989ebb67a609cb221b608b11271152f34bbe43823abf8b5711"
+    },
+    "settings/profiles/default-09.json": {
+      "bytes": 1105,
+      "sha256": "e5a08d627b2c9168cffb5bc0a94d1f0db702cf4b9dce4539f59545ca8fb34bff"
+    },
+    "settings/profiles/default-10.json": {
+      "bytes": 1105,
+      "sha256": "ed6347786435b4711fe01b2fd01516bdd11504e3c534a86933d63d567c8cddde"
+    },
+    "settings/profiles/default-11.json": {
+      "bytes": 1106,
+      "sha256": "2925ff0037e3a57ea2445768a8460d68c3bde305084ce47e360c4db943dcb314"
+    },
+    "settings/profiles/default-12.json": {
+      "bytes": 1107,
+      "sha256": "acacdece067051bd3094c541348ab917ac183b2a9d98d0abc639e37eef464b7a"
+    },
+    "settings/profiles/default-13.json": {
+      "bytes": 1108,
+      "sha256": "56958d2ae97053785a4ed2c028de28d03921497ba89be4480601138ad7915bfa"
+    },
+    "settings/profiles/default-14.json": {
+      "bytes": 1109,
+      "sha256": "949f00b10b364f4fb5f11dbfeb50582a263d4fc6f0ec5b7e687dfb8b3958b3d8"
+    },
+    "settings/profiles/default-15.json": {
+      "bytes": 1107,
+      "sha256": "cd988e0e9f46c2de3ac60a1ea181698438b419999ad805dcd30c242476c25613"
+    },
+    "settings/profiles/default-16.json": {
+      "bytes": 1108,
+      "sha256": "56a6f703221ea9decbecdd784a20d8fe34bbb3f363891d6a2b8390bbbbccb546"
+    },
+    "settings/profiles/default-17.json": {
+      "bytes": 1106,
+      "sha256": "dbe37f9ec2188af615c6e9b2b5f0820bf5f0d538585e3350dde5faf872425995"
+    },
+    "settings/profiles/default-18.json": {
+      "bytes": 1108,
+      "sha256": "7c5f128fdee1704ac054cc1d14c61f0f5f9c2504b1819c83e36738bc7efff5fc"
+    },
+    "settings/profiles/default-19.json": {
+      "bytes": 1105,
+      "sha256": "1993e72c40f1435a0aeaa1e7750c399e044648d444e52184fdee0957d59765b4"
+    },
+    "settings/profiles/default-20.json": {
+      "bytes": 1107,
+      "sha256": "4dc17901b961d281c3d80b22c953e992db0f371bf1b1eee466344ea506bff547"
+    },
+    "settings/profiles/default-21.json": {
+      "bytes": 1106,
+      "sha256": "bf37c49677853d5f3239ccb0bb0d7e33605ff9b7ab944ee7c0210a826995b8da"
+    },
+    "settings/profiles/default-22.json": {
+      "bytes": 1106,
+      "sha256": "88ea74c914e7eff7433cb124238742a3b7ffea8d24b49f5935631980292f3ab3"
+    },
+    "settings/profiles/default-23.json": {
+      "bytes": 1106,
+      "sha256": "8023aa9eec3e4f138f5c66aacb165fcba0a295d5efaaa52c3ffab4b378e6ed48"
+    },
+    "settings/profiles/default-24.json": {
+      "bytes": 1107,
+      "sha256": "ebce4e58d1492ad526355c171ed3b22f5bd75874615b82a2b0ace540bf75dfa1"
+    },
+    "settings/profiles/default-25.json": {
+      "bytes": 1108,
+      "sha256": "27fbacc41846e8caea8d2d46ead7c8ea09181c13f95e18d395414d3de3ccba84"
+    },
+    "settings/settings.json": {
+      "bytes": 8094,
+      "sha256": "ba82d499b684e59b7537026f1336157b9efb82722b940ce1189e7679e73ab949"
+    }
+  },
+  "schema": 3
+}

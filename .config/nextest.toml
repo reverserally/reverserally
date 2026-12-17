@@ -1,0 +1,38 @@
+[profile.default]
+# Complete the selected suite and expose failures without automatic retries.
+fail-fast = false
+retries = 0
+# The suite is CPU-bound: use every logical CPU. Sixteen workers peaked below 5 GiB
+# of test-process memory in total, so memory does not need a separate bound.
+test-threads = "num-cpus"
+
+# Overrides apply first match first; keep the real-time reservations above the
+# broader priority filters that also match the native harness.
+
+# These tests run real-time game processes with bounded socket queues and deadlines.
+# Reserve CPU slots so unrelated physics suites cannot starve them. Nextest caps the
+# reservation at the pool size, so four-worker hosts still run each one alone. They
+# run last: a reservation started mid-run would idle the pool while it drains. The
+# in-memory multiplayer tests need no reservation.
+[[profile.default.overrides]]
+filter = 'test(/native_session::(lan|native_unoccupied_ai)_two_processes/) | test(native_session::lan_diagnostic_harness_) | test(/native_session::multiplayer::(mixed_ai|disconnected|interrupted)_/)'
+threads-required = 4
+priority = -100
+
+# This integration test must release its deliberate file lock before the bounded
+# publication retry expires. Keep physics suites from starving its test thread.
+[[profile.default.overrides]]
+filter = 'test(native_settings::background_save_reuses_staged_file_and_recovers_when_lock_is_released)'
+threads-required = 4
+priority = -100
+
+# Start long tests first so the many short ones fill the end of the run. Equal
+# priorities run in binary order, so the fixture checkouts (real Cargo builds,
+# the longest single tests) get their own, higher priority.
+[[profile.default.overrides]]
+filter = 'package(xtask) and binary(workflow)'
+priority = 100
+
+[[profile.default.overrides]]
+filter = 'binary(native) | test(/^session_tests::menu_session::/) | test(/^physics::(gr2_ai|spatial)::/) | test(/^physics_tests::spatial_tests::/) | test(/^physics_net_tests::/) | test(/^assets::gr2(::|_conditions_tests::)/) | test(/^gr2_tests::/) | test(/^scenery::surface_tests::/)'
+priority = 90

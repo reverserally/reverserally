@@ -1,0 +1,45 @@
+{
+  "release": "v1.8.2502",
+  "version": "1.8.2502.8",
+  "commit": "b4711839eb9a87da7c3436d9b212e0492359fbbd",
+  "url": "https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.8.2502/dxc_2025_02_20.zip",
+  "archive_sha256": "70b1913a1bfce4a3e1a5311d16246f4ecdf3a3e613abec8aa529e57668426f85",
+  "files": {
+    "x64/dxcompiler.dll": {
+      "bytes": 17986592,
+      "sha256": "f79943b02f73b621421b58a569fd6ee120d0023fb6bfa23844ecad6b00d6a295"
+    },
+    "x64/dxil.dll": {
+      "bytes": 1508896,
+      "sha256": "62736e99aa534a942873f92b881a71b2cb6ad62b8d7481ea7a8ad8e9888a8056"
+    },
+    "arm64/dxcompiler.dll": {
+      "bytes": 22285856,
+      "sha256": "add120337487e273af0d649446aa61ff0b90475dc1a31ffb2774e870d4ec6830"
+    },
+    "arm64/dxil.dll": {
+      "bytes": 1770016,
+      "sha256": "9b2ad850ea6ee3d621044f739231a22823c8bd759b34a2c34dc2f4c0d450a6a8"
+    },
+    "x86/dxcompiler.dll": {
+      "bytes": 12795936,
+      "sha256": "9d43bbc03c1de827c1a7ea3b914586542c1472350a88b8ec80c4136d61b8d1fb"
+    },
+    "x86/dxil.dll": {
+      "bytes": 1092640,
+      "sha256": "b8c61e429ed30233a7f6a92320eec75dbb398978001124cdfba80b76e9bdbb8f"
+    },
+    "LICENSE-LLVM.txt": {
+      "bytes": 1979,
+      "sha256": "729615317e28dd03907e46f0fc3b5e88f7853cee61d1a1471d2749335516b46f"
+    },
+    "LICENSE-MIT.txt": {
+      "bytes": 1093,
+      "sha256": "903df5512f7d02609fed0c780a9b704f5a3eeb6e4d84ebe42a29845c81899a3c"
+    },
+    "LICENSE-MS.txt": {
+      "bytes": 13163,
+      "sha256": "734f72f239fe7b07b4c7203f294c1a7ce27095687278bab7e56d630d7c672963"
+    }
+  }
+}

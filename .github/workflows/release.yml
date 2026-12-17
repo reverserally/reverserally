@@ -1,0 +1,149 @@
+name: Publish stable release
+run-name: Release ${{ inputs.tag }} from main
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Stable version matching Cargo.toml (for example v1.0.0)
+        type: string
+        required: true
+      notes:
+        description: Release notes for the release page and the in-game updater
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stable-release
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ inputs.tag }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-x64
+            runner: windows-2025
+            suffix: .exe
+          - platform: linux-x64
+            runner: ubuntu-24.04
+            suffix: ""
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLATFORM_ID: ${{ matrix.platform }}
+      EXE: ${{ matrix.suffix }}
+      CARGO_BUILD_BUILD_DIR: ${{ github.workspace }}/target/ci-build
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Require a stable version at the head of main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/release.cjs check
+      - name: Install Linux build and archive dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            g++ pkg-config libx11-dev libasound2-dev libudev-dev libxkbcommon-x11-0 \
+            libgomp1 libvulkan1 p7zip-full
+      - name: Configure MSVC and Windows SDK
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Install pinned Rust toolchain and expose its linker
+        run: |
+          rustup show active-toolchain
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            sysroot=$(rustc --print sysroot)
+            host=$(rustc -vV | sed -n 's/^host: //p')
+            cygpath -w "$sysroot/lib/rustlib/$host/bin" >> "$GITHUB_PATH"
+          fi
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Collect dependency notices for this target
+        run: |
+          host=$(rustc -vV | sed -n 's/^host: //p')
+          cargo metadata --format-version 1 --locked --filter-platform "$host" |
+            python tools/rust-notices.py output/rust.txt
+      - name: Install pinned EOS runtime and notices
+        env:
+          EOS_SDK_URL: ${{ secrets.EOS_SDK_URL }}
+        run: python .github/scripts/install-eos.py "$PLATFORM_ID"
+      - name: Build distribution with approved player configuration
+        env:
+          EOS_CONFIG_JSON: ${{ secrets.EOS_CONFIG_JSON }}
+        run: |
+          test -n "$EOS_CONFIG_JSON"
+          umask 077
+          config=$(mktemp)
+          trap 'rm -f -- "$config"' EXIT
+          printf '%s' "$EOS_CONFIG_JSON" > "$config"
+          unset EOS_CONFIG_JSON
+          cargo xtask dist --rust-notices output/rust.txt --eos-config "$config" --update-feed "$(<resources/update-feed.url)" \
+            --out "output/release/reverserally-$RELEASE_TAG-$PLATFORM_ID"
+      - name: Check packaged game and archive complete directory
+        run: |
+          package="output/release/reverserally-$RELEASE_TAG-$PLATFORM_ID"
+          test "$("$package/reverserally$EXE" --version)" = "reverserally-game ${RELEASE_TAG#v}+${GITHUB_SHA:0:7}"
+          "$package/reverserally$EXE" --help > output/help.txt
+          grep -q -- '--editor' output/help.txt
+          test -s "$package/LICENSE"
+          cmp output/rust.txt "$package/licenses/rust.txt"
+          test -s "$package/CREDITS.md"
+          test ! -e "$package/eos/config.json"
+          test ! -e "$package/.eos"
+          bash .github/scripts/archive-release.sh "$package"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.platform }}
+          path: output/release/*.zip*
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+          retention-days: 2
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: release-assets
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.UPDATE_AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Stage both packages, publish, verify public downloads and update the feeds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES: ${{ inputs.notes }}
+          UPDATE_BUCKET: ${{ vars.UPDATE_BUCKET }}
+          UPDATE_FEED_SIGNING_KEY: ${{ secrets.UPDATE_FEED_SIGNING_KEY }}
+        run: bash .github/scripts/publish-release.sh

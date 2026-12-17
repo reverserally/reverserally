@@ -1,0 +1,566 @@
+/* Logical positions follow the desktop race picker in crates/menu/src/menu/setup.rs. */
+.race-picker {
+  color: var(--blue);
+}
+.race-picker header nav button {
+  border: 0;
+}
+.race-picker h2 {
+  font-size: 22px;
+  line-height: 26px;
+}
+.race-panel {
+  position: absolute;
+}
+.race-panel.component-active::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border: 2px solid var(--blue);
+  pointer-events: none;
+}
+.race-picker button {
+  line-height: 1;
+}
+.race-picker button:disabled,
+.race-picker input:disabled {
+  opacity: 1;
+}
+.race-picker .format {
+  left: 35px;
+  top: 85px;
+  width: 590px;
+  height: 125px;
+}
+.format-line {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+.format-line .mode {
+  width: 430px;
+  font-size: 18px;
+}
+.format-line .mode:focus {
+  border: 2px solid var(--paper);
+  background: var(--blue);
+  color: var(--paper);
+}
+.format-line .toggle {
+  position: relative;
+  width: 150px;
+  height: 26px;
+  line-height: 23px;
+  text-align: center;
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+.toggle input {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.toggle:has(:checked) {
+  background: var(--blue);
+  color: var(--paper);
+}
+.toggle:focus-within {
+  outline: 2px solid var(--blue);
+}
+.distances {
+  display: grid;
+  grid-template-columns: 300px 275px;
+  gap: 15px;
+  font-size: 14px;
+  margin-top: 8px;
+}
+.distance-control,
+.race-value {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  position: relative;
+}
+.distance-control {
+  margin-top: 8px;
+  height: 26px;
+  font-size: 18px;
+}
+.distance-control > button,
+.race-value > button {
+  padding: 0;
+  width: 24px;
+  height: 100%;
+  flex: none;
+}
+.distance-control > span,
+.distance-control.locked > :nth-child(2) {
+  flex: 1;
+  height: 100%;
+}
+.distance-control > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--ink);
+}
+.distance-control input,
+.distance-control select {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  font-size: 18px;
+  background: transparent;
+}
+.distance-control input {
+  width: 3ch;
+  text-align: right;
+}
+.distance-control select {
+  field-sizing: content;
+  max-width: 135px;
+  padding: 0 1ch 0 0.6ch;
+}
+.race-picker input[type='number'] {
+  appearance: textfield;
+}
+.race-picker input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.race-picker .tracks {
+  left: 35px;
+  top: 240px;
+  width: 590px;
+  height: 431px;
+}
+.tracks .selected-count {
+  position: absolute;
+  top: 3px;
+  left: 225px;
+  font-size: 16px;
+  color: var(--muted);
+}
+.tracks .random-track {
+  position: absolute;
+  top: -5px;
+  right: 0;
+  width: 160px;
+  height: 30px;
+}
+.track-folder {
+  display: grid;
+  grid-template-columns: 30px 335px 30px 1fr;
+  gap: 5px;
+  margin-top: 4px;
+  height: 30px;
+}
+.track-folder > select {
+  border: 2px solid var(--ink);
+  text-align: center;
+  text-align-last: center;
+}
+.page-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 16px;
+}
+.page-indicator small {
+  flex: 1;
+  font-size: inherit;
+}
+.page-indicator button,
+.track-folder button {
+  width: 30px;
+  height: 100%;
+  padding: 0;
+}
+.track-folder .page-indicator {
+  margin-left: 20px;
+}
+.track-buttons {
+  margin-top: 10px;
+  display: grid;
+  gap: 5px 10px;
+}
+.track-buttons button {
+  border: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  height: 30px;
+}
+.track-tools {
+  margin-top: 6px;
+}
+.track-tools button {
+  font-size: 15px;
+  height: 24px;
+}
+.drivers,
+.ai {
+  left: 650px;
+  width: 415px;
+}
+.drivers {
+  top: 85px;
+  height: 428px;
+}
+.drivers .extended-grid {
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 150px;
+  height: 24px;
+  font-size: 15px;
+}
+.driver-head,
+.setup-driver {
+  display: grid;
+  grid-template-columns: 55px 151px 75px 75px 30px;
+  column-gap: 0;
+  justify-content: space-between;
+  align-items: center;
+}
+.driver-head {
+  margin-top: 3px;
+  font-size: 15px;
+  height: 21px;
+}
+.driver-head span:nth-child(n + 3) {
+  text-align: center;
+}
+.setup-driver {
+  height: 26px;
+  font-size: 15px;
+}
+.setup-driver button,
+.driver-id {
+  height: 26px;
+  padding: 0 3px;
+}
+.driver-id {
+  border: 2px solid var(--ink);
+  text-align: center;
+  font-size: 18px;
+}
+.driver-car {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.driver-car img {
+  object-fit: contain;
+  width: 30px;
+  height: 24px;
+}
+.driver-car button {
+  width: 109px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.driver-rating {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+.driver-rating button {
+  width: 16px;
+  height: 22px;
+  padding: 0;
+  font-size: 12px;
+}
+.driver-rating input {
+  width: 37px;
+  height: 22px;
+  padding: 0;
+  text-align: center;
+  font-size: 14px;
+}
+.driver-actions {
+  display: flex;
+  flex-wrap: wrap;
+  position: absolute;
+  top: 368px;
+  width: 100%;
+}
+.match-options {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--blue);
+  font-size: 15px;
+}
+.match-options button {
+  width: 56px;
+  height: 24px;
+  font-size: 15px;
+  padding: 0;
+}
+.driver-actions .page-indicator {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 96px;
+  height: 24px;
+  gap: 3px;
+}
+.driver-actions .page-indicator small {
+  text-align: center;
+}
+.driver-actions > div {
+  width: 100%;
+  margin-top: 6px;
+}
+.driver-actions > div button {
+  min-width: 120px;
+  height: 30px;
+}
+.driver-actions > div button:first-child {
+  min-width: 150px;
+}
+.ai {
+  top: 540px;
+  height: 151px;
+}
+.ai-grid {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.race-field {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: var(--ink);
+  height: 24px;
+  margin-bottom: 11px;
+}
+.race-value {
+  height: 100%;
+  gap: 4px;
+}
+.race-value input,
+.race-value select {
+  width: 145px;
+  height: 100%;
+  text-align: center;
+  text-align-last: center;
+  padding: 0;
+  appearance: none;
+}
+.consumables .race-value input[type='number'] {
+  color: var(--ink);
+  background: linear-gradient(to right, #a0b5c8 var(--fill, 0%), transparent var(--fill, 0%));
+}
+.race-value[data-display]:not([data-display='']):not(:focus-within) input {
+  color: transparent;
+}
+.race-value[data-display]:not([data-display='']):not(:focus-within)::after {
+  content: attr(data-display);
+  position: absolute;
+  inset: 0 28px;
+  display: grid;
+  place-content: center;
+  pointer-events: none;
+}
+.race-value input:disabled {
+  color: var(--muted);
+}
+.ai-grid .race-field {
+  height: 22px;
+  font-size: 12px;
+  margin-bottom: 10px;
+  justify-content: space-between;
+}
+.ai-grid > div {
+  width: 196px;
+}
+.ai-grid .race-value {
+  gap: 2px;
+}
+.ai-grid .race-value button {
+  width: 20px;
+}
+.ai-grid .race-value :is(input, select) {
+  width: 73px;
+}
+.consumables,
+.race-rules,
+.conditions,
+.season,
+.track-display {
+  width: 460px;
+}
+.consumables,
+.race-rules {
+  left: 65px;
+}
+.conditions,
+.season,
+.track-display {
+  left: 570px;
+}
+.consumables,
+.conditions {
+  top: 85px;
+}
+.race-rules {
+  top: 360px;
+}
+.season {
+  top: 420px;
+}
+.track-display {
+  top: 515px;
+}
+.race-picker :is(.consumables, .race-rules, .conditions, .season, .track-display) h2 {
+  padding-bottom: 3px;
+  border-bottom: 2px solid var(--muted);
+  margin-bottom: 14px;
+}
+.consumables .race-field > span:first-child,
+.race-rules .race-field > span:first-child {
+  width: 220px;
+}
+.race-picker .race-rules .race-field {
+  margin-bottom: 7px;
+}
+.race-picker :is(.race-rules, .season, .track-display) h2 {
+  margin-bottom: 14px;
+}
+.race-picker :is(.conditions, .season, .track-display) .race-field > span:first-child {
+  width: 185px;
+}
+.race-picker :is(.conditions, .season, .track-display) .race-value :is(input, select) {
+  width: 180px;
+}
+.race-picker .race-panel .race-field:last-child {
+  margin-bottom: 0;
+}
+.race-picker footer button:last-child {
+  width: 290px;
+}
+.race-picker #room-points-tab {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 15px;
+  height: 24px;
+}
+.setup-dialog {
+  min-width: 540px;
+  max-width: 800px;
+  color: var(--ink);
+  border: 3px solid var(--blue);
+  padding: 24px;
+  background: var(--paper);
+  font-size: 16px;
+}
+.setup-dialog::backdrop {
+  background: rgb(0 35 55 / 35%);
+}
+.setup-dialog h2 {
+  margin-bottom: 14px;
+}
+.setup-dialog select[size] {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+}
+.setup-dialog label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.setup-dialog button {
+  margin-right: 4px;
+}
+.award-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+.award-columns input {
+  width: 65px;
+}
+#room-edit-error {
+  position: absolute;
+  bottom: 62px;
+  left: 35px;
+  color: var(--red);
+  font-size: 14px;
+}
+
+.race-picker .mode:focus-visible {
+  outline: none;
+}
+.drivers h2,
+.ai h2 {
+  font-size: 20px;
+}
+.race-panel.consumables.component-active::before {
+  width: 471px;
+  height: 256px;
+}
+.race-panel.race-rules.component-active::before {
+  width: 471px;
+  height: 326px;
+}
+.race-panel.conditions.component-active::before {
+  height: 326px;
+}
+.race-panel.season.component-active::before {
+  height: 81px;
+}
+.race-panel.track-display.component-active::before {
+  height: 156px;
+}
+.random-dialog {
+  min-width: 0;
+  width: 440px;
+  height: 265px;
+}
+.random-dialog label input[type='number'] {
+  width: 180px;
+  text-align: center;
+}
+.random-dialog label:has([type='checkbox']) {
+  justify-content: flex-start;
+}
+.random-dialog > div {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 28px;
+}
+
+@media (max-width: 580px) {
+  .setup-dialog {
+    width: calc(100vw - 24px);
+    min-width: 0;
+    max-height: calc(100dvh - 24px);
+    padding: 14px;
+  }
+  .award-columns {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .setup-dialog select {
+    min-width: 0;
+  }
+  .setup-dialog button {
+    margin-bottom: 4px;
+  }
+}
+
+.ai-grid .race-field[hidden] { display: none; }

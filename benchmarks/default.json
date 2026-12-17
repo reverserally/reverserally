@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "name": "aragon-24-ai-4k-v1",
+  "track": "tracks/RR/Aragon.track",
+  "car": "cars/RR/ReverseRally.car",
+  "car_name": "Marshal",
+  "palette": "palettes/RR/ReverseRally.pal",
+  "sounds": "sounds/RR",
+  "cars": 24,
+  "skill": 100,
+  "seconds": 120,
+  "warmup_seconds": 30,
+  "repetitions": 3,
+  "regression_percent": { "average_fps": 5.0, "p5_fps": 10.0, "p1_fps": 15.0 },
+  "max_spread_percent": { "average_fps": 10.0, "p5_fps": 15.0, "p1_fps": 25.0 }
+}

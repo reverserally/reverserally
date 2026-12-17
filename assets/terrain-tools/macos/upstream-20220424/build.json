@@ -1,0 +1,9 @@
+{
+  "upstream_release": "https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0",
+  "archive": "realesrgan-ncnn-vulkan-20220424-macos.zip",
+  "archive_sha256": "e0ad05580abfeb25f8d8fb55aaf7bedf552c375b5b4d9bd3c8d59764d2cc333a",
+  "target": "macOS/x86_64+arm64",
+  "runner_sha256": "c1c35d92079085de96b9d547fd7e4464bc8a2e9ccf28d7b8c712d72ade91b7cc",
+  "runtime_file": null,
+  "runtime": "OpenMP and MoltenVK linked into the executable; system Apple frameworks"
+}

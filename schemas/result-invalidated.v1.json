@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReverseRally result invalidation",
+  "description": "`results/<result_id>.invalidated.json`: the result stopped being current; see docs/RESULTS.md.",
+  "type": "object",
+  "required": ["schema", "result_id", "event", "reason", "sequence", "created_unix_ms"],
+  "properties": {
+    "schema": { "const": 1 },
+    "result_id": { "type": "string", "minLength": 1 },
+    "event": { "const": "invalidated" },
+    "reason": {
+      "description": "`repeat` means the season round was raced again. `superseded` means a completed replacement of the round was published. Only older databases contain `rewind` invalidations.",
+      "enum": ["repeat", "superseded", "rewind"]
+    },
+    "sequence": {
+      "description": "The event's place in the database's result feed.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_unix_ms": { "type": "integer", "minimum": 0 }
+  }
+}

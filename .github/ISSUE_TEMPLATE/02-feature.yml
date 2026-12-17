@@ -1,0 +1,15 @@
+name: Feature request or idea
+description: Suggest a new feature or an improvement to the game.
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to change?
+      description: Describe your idea and how it would help you or other players.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: When would you use it?
+      description: A specific example or a screenshot can help us understand what you have in mind.

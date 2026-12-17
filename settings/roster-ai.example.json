@@ -1,0 +1,5 @@
+[
+  {"car":"../assets/cars/RR/ReverseRally.car","car_name":"Arrow","controller":"human"},
+  {"car":"../assets/cars/RR/ReverseRally.car","car_name":"Marshal","controller":"ai","skill":100,"pace":5},
+  {"car":"../assets/cars/RR/ReverseRally.car","car_name":"Pip","controller":"ai","skill":100,"pace":5}
+]

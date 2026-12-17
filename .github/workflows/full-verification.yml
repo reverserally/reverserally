@@ -1,0 +1,351 @@
+name: Full verification
+
+# Keep the required status even when a change needs no builds or tests.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: full-verification-${{ github.event.pull_request.number || github.ref }}
+  # A new push supersedes an older pull request run. Main and manual runs
+  # finish; of several queued main runs only the newest starts.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_BUILD_BUILD_DIR: ${{ github.workspace }}/target/ci-build
+  CARGO_INCREMENTAL: "0"
+  ARCHIVES: output/ci
+  PARTITIONS: 4
+
+jobs:
+  changes:
+    name: Select verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.diff.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v6
+        if: github.event_name != 'workflow_dispatch'
+        with:
+          persist-credentials: false
+          # A PR's merge commit includes its base as a parent. A push can
+          # span many commits. Only tree data is needed outside .github.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
+          sparse-checkout: .github
+      - name: Check for changes outside content files
+        id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Compare the complete trees, including removals and both sides of
+          # renames. Only a successful, empty diff allows us to skip.
+          if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]] && git diff --quiet --no-renames "$BASE" "$GITHUB_SHA" -- \
+            ':!*.md' ':!site/' \
+            ':!assets/cars/*.car' ':!assets/car-sources/*.glb' ':!assets/car-sources/*.json' \
+            ':!assets/tracks/*.track' ':!assets/tracks/*.trk' ':!assets/tracks/*.TRK' \
+            ':!assets/palettes/*.pal' ':!assets/palettes/*.gpl' \
+            ':!assets/sounds/*.wav' \
+            ':!resources/fonts/' ':!resources/app-icon.png' ':!resources/app-icon.ico'; then
+            echo 'Only content files changed. Skipping full verification.'
+            echo 'skip=true' >> "$GITHUB_OUTPUT"
+          fi
+
+  fmt:
+    name: Formatting
+    needs: changes
+    if: &verify needs.changes.outputs.skip != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: rustup show active-toolchain
+      - name: Check formatting
+        run: cargo xtask fmt-check
+
+  lint:
+    needs: changes
+    if: *verify
+    name: Clippy (${{ matrix.stage }}${{ matrix.features && format(', {0}', matrix.features) || '' }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - stage: lint
+          - stage: headless-check
+          # Android menu, input and rendering code on the host, and its host
+          # tests, compile only with this feature.
+          - stage: lint
+            features: android-spike
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust
+        with:
+          cache-key: ${{ matrix.stage }}${{ matrix.features && format('-{0}', matrix.features) || '' }}
+      - name: Run Clippy
+        env:
+          STAGE: ${{ matrix.stage }}
+          FEATURES: ${{ matrix.features }}
+        run: cargo xtask "$STAGE" ${FEATURES:+--features "$FEATURES"}
+
+  wasm-check:
+    needs: changes
+    if: *verify
+    # Native builds never compile browser-only code such as the GR2 forecast
+    # worker pool, so shared-code changes can break only the browser game.
+    name: Browser build check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      # Keep in step with WASM_TOOLCHAIN in xtask/src/wasm.rs.
+      BROWSER_TOOLCHAIN: nightly-2026-09-05
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      # No rust-cache here: it deletes artifacts of crates missing from cargo
+      # metadata, which includes the standard library this check builds, so
+      # every dependency was rebuilt on each run.
+      - uses: ./.github/actions/setup-rust
+      # The browser toolchain shares the entry: rustup gives the standard
+      # library sources new mtimes on each install, and Cargo would rebuild
+      # std and everything above it from an otherwise current cache.
+      - name: Restore the browser build cache
+        id: browser-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: &browser-cache-path |
+            ~/.rustup/toolchains/${{ env.BROWSER_TOOLCHAIN }}-x86_64-unknown-linux-gnu
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target/ci-build
+          key: &browser-cache-key browser-check-v1-${{ env.BROWSER_TOOLCHAIN }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml', 'web/*.toml') }}
+          # Main starts afresh when the key changes, so stale artifacts never
+          # accumulate; pull requests fall back to an older entry.
+          restore-keys: ${{ github.ref != 'refs/heads/main' && format('browser-check-v1-{0}-', env.BROWSER_TOOLCHAIN) || '' }}
+      - name: Install the browser toolchain
+        run: |
+          if [ ! -x "$HOME/.rustup/toolchains/$BROWSER_TOOLCHAIN-x86_64-unknown-linux-gnu/bin/cargo" ]; then
+            rustup toolchain install "$BROWSER_TOOLCHAIN" --profile minimal --component rust-src --target wasm32-unknown-unknown
+          fi
+          rustup run "$BROWSER_TOOLCHAIN" rustc --version
+      - name: Check both browser runtimes
+        run: cargo xtask wasm --check
+      - name: Build the native packager and generate the bundled verification race
+        run: |
+          mkdir -p output
+          cargo xtask run --no-default-features --features wasm-fixture --bin wasm-spike -- --verify output/browser-reference
+      - name: Save the browser build cache
+        if: steps.browser-cache.outputs.cache-hit != 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+        uses: actions/cache/save@v6
+        with:
+          path: *browser-cache-path
+          key: *browser-cache-key
+      - name: Install the Node release pinned in mise.toml
+        uses: jdx/mise-action@v5
+        with:
+          install_args: node
+      - name: Run browser room tests
+        run: node --version && node --test tools/*.test.mjs
+
+  android-check:
+    needs: changes
+    if: *verify
+    # Desktop builds never compile Android-only code such as private-file
+    # publication, document imports and touch input.
+    name: Android build check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust
+        with:
+          cache-key: android-check
+      - name: Install the Android target and NDK
+        # Use the same NDK as xtask. The checksum is the
+        # archive's in Google's SDK repository manifest.
+        env:
+          NDK_VERSION: 29.0.14206865
+          NDK_RELEASE: android-ndk-r29
+          NDK_SHA1: 87e2bb7e9be5d6a1c6cdf5ec40dd4e0c6d07c30b
+        run: |
+          rustup target add aarch64-linux-android
+          ndk="${ANDROID_HOME:-/nonexistent}/ndk/$NDK_VERSION"
+          if [ ! -d "$ndk" ]; then
+            archive="$RUNNER_TEMP/$NDK_RELEASE-linux.zip"
+            curl -fsSL --retry 3 -o "$archive" \
+              "https://dl.google.com/android/repository/$NDK_RELEASE-linux.zip"
+            echo "$NDK_SHA1  $archive" | sha1sum -c -
+            # The check needs only the compiler and its sysroot.
+            unzip -q "$archive" "$NDK_RELEASE/toolchains/llvm/*" -d "$RUNNER_TEMP"
+            rm "$archive"
+            ndk="$RUNNER_TEMP/$NDK_RELEASE"
+          fi
+          echo "ANDROID_NDK_ROOT=$ndk" >> "$GITHUB_ENV"
+      - name: Check the Android app
+        run: cargo xtask apk --check
+
+  build-tests:
+    needs: changes
+    if: *verify
+    name: Build tests (${{ matrix.targets }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Two disjoint halves of the test targets, grouped in
+        # xtask/src/workspace.rs. `bins` is the presentation crates and the
+        # test-enabled binaries; `lib-integration` is the renderer-free crates,
+        # xtask and the integration tests, and builds the binaries they launch.
+        targets: [bins, lib-integration]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust
+        with:
+          # Both halves compile the same dependencies; one of them saves them.
+          cache-key: tests
+          save-cache: ${{ matrix.targets == 'lib-integration' }}
+          nextest: "true"
+      # Unit-test executables and enabled features differ between halves.
+      # Look back across source edits only within the same build configuration.
+      - name: Identify the workspace cache
+        id: workspace
+        env:
+          CONFIG: ${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'Cargo.toml', 'crates/*/Cargo.toml', 'xtask/Cargo.toml', '.cargo/*', 'xtask/src/workspace.rs') }}
+        run: echo "prefix=test-workspace-v1-${{ matrix.targets }}-$CONFIG-" >> "$GITHUB_OUTPUT"
+      - name: Restore compiled workspace crates from main
+        id: workspace-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: target/test-workspace
+          key: ${{ steps.workspace.outputs.prefix }}${{ github.sha }}
+          restore-keys: ${{ steps.workspace.outputs.prefix }}
+      - name: Match cached build inputs to this checkout
+        env:
+          WORKSPACE_CACHE_KEY: ${{ steps.workspace-cache.outputs.cache-matched-key }}
+        run: bash .github/scripts/test-workspace-cache.sh prepare
+      - name: Build the test targets once
+        run: cargo xtask test --targets ${{ matrix.targets }} --archive "$ARCHIVES/${{ matrix.targets }}.tar.zst"
+      - name: Collect compiled workspace crates
+        if: &save-workspace github.ref == 'refs/heads/main' && steps.workspace-cache.outputs.cache-hit != 'true'
+        run: bash .github/scripts/test-workspace-cache.sh collect
+      - name: Save compiled workspace crates
+        if: *save-workspace
+        uses: actions/cache/save@v6
+        with:
+          path: target/test-workspace
+          key: ${{ steps.workspace.outputs.prefix }}${{ github.sha }}
+      - name: Upload this half of the test suite
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests-${{ matrix.targets }}
+          path: |
+            ${{ env.ARCHIVES }}/${{ matrix.targets }}.tar.zst
+            target/xtask/xtask
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  test:
+    name: Tests (${{ matrix.partition }}/4)
+    needs: build-tests
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep in step with PARTITIONS.
+        partition: [1, 2, 3, 4]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust
+        with:
+          nextest: "true"
+      - name: Download crates for the xtask fixture checkouts
+        # Their real Cargo builds generate lockfiles offline.
+        run: cargo fetch --locked
+      - name: Download both test archives
+        uses: actions/download-artifact@v4
+        with:
+          pattern: tests-*
+          path: output/shards
+      - name: Restore executable permissions and require both archives
+        run: |
+          mkdir -p "$ARCHIVES" target/xtask
+          for targets in bins lib-integration; do
+            file="output/shards/tests-$targets/$ARCHIVES/$targets.tar.zst"
+            test -s "$file"
+            mv "$file" "$ARCHIVES/"
+          done
+          install -m755 output/shards/tests-bins/target/xtask/xtask target/xtask/xtask
+      - name: Run this partition of both archives
+        # Run the second archive even when the first fails, then report both.
+        run: |
+          status=0
+          for targets in bins lib-integration; do
+            target/xtask/xtask test --from-archive "$ARCHIVES/$targets.tar.zst" \
+              --partition "count:${{ matrix.partition }}/$PARTITIONS" || status=1
+          done
+          exit "$status"
+      - name: Upload verification reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-${{ matrix.partition }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output/verification/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  release-tests:
+    name: Release scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node --test .github/scripts/*.test.cjs
+      - run: python3 -B .github/scripts/test-install-eos.py
+      - run: bash -n .github/scripts/archive-release.sh && bash -n .github/scripts/publish-release.sh
+
+  verified:
+    # Keep failures and unexpected skips blocking the required status.
+    name: Full verification
+    if: always()
+    needs: [changes, release-tests, fmt, lint, wasm-check, android-check, build-tests, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every selected check
+        env:
+          SKIP: ${{ needs.changes.outputs.skip }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            if [[ "$SKIP" == true && "$result" == skipped ]]; then
+              continue
+            fi
+            test "$result" = success
+          done

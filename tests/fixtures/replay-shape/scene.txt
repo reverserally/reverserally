@@ -1,0 +1,8 @@
+# Field paths and JSON kinds of an ordinary replay's /view/scene observation
+# (recording::stored::Scene). See docs/REPLAY.md#playback-compatibility.
+/objects/[]/axis/[] number
+/objects/[]/id number
+/objects/[]/kind number
+/objects/[]/position/[] number
+/pits/[]/id number
+/pits/[]/members/[]/[] number

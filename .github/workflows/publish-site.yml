@@ -1,0 +1,42 @@
+name: Publish reverserally.dev
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && vars.SITE_AWS_ROLE_ARN != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: publish-site
+      cancel-in-progress: false
+    steps:
+      # A queued or rerun job must never restore an older page.
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+          # The publish script runs git status --ignored after checkout removes
+          # credentials. Include Git's root rules so it needs no further fetch.
+          sparse-checkout: |
+            /.gitignore
+            /.gitattributes
+            site
+            tools/publish-site.sh
+          sparse-checkout-cone-mode: false
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.SITE_AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Publish the landing page and invalidate CloudFront
+        run: bash tools/publish-site.sh

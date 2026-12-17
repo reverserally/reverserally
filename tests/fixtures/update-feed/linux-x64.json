@@ -1,0 +1,9 @@
+{
+  "signed": "{\"schema\":1,\"platform\":\"linux-x64\",\"version\":\"0.5.0\",\"commit\":\"0123456789abcdef0123456789abcdef01234567\",\"url\":\"https://downloads.example.org/prefix/v0.5.0/reverserally-v0.5.0-linux-x64.zip\",\"bytes\":7,\"sha256\":\"239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5\",\"notes\":\"Faster menus.\\n\\nFixed pits.\"}",
+  "signatures": [
+    {
+      "key": "CYXEUfHKpL0oYOWnFp8hDV55ISG7xVXi5Soc93CFjks=",
+      "signature": "5rjIM33in+XtnGZti59avSU5fykgg+pIMGZZKc8mbBTTrddQk/Ehi0WKYqDr/B6GiPCY5pcRmbq8XOeVMbK4CQ=="
+    }
+  ]
+}

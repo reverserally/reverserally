@@ -1,0 +1,9 @@
+{
+  "name": "reverserally-web",
+  "private": true,
+  "description": "Runtime packages copied into the browser distribution by cargo xtask wasm.",
+  "dependencies": {
+    "@sqlite.org/sqlite-wasm": "3.54.1-build1",
+    "peerjs": "1.5.5"
+  }
+}

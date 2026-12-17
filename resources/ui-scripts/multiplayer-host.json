@@ -1,0 +1,31 @@
+{
+  "timeout": 30,
+  "steps": [
+    {"wait": {"screen": "home"}, "timeout": 300, "name": "menu ready"},
+    {"tap": "Escape", "when": {"notice": "Asset warnings"}, "name": "dismiss missing data folders"},
+    {"wait": {"screen": "home", "notice": null}},
+    {"tap": "ArrowDown", "name": "to Multiplayer"},
+    {"tap": "Enter", "name": "open Multiplayer"},
+    {"wait": {"screen": "multiplayer"}},
+    {"tap": "Enter", "when": {"drivers": [{"human": false}]}, "name": "finish typing the new profile's name"},
+    {"tap": "Space", "when": {"drivers": [{"human": false}]}, "name": "save the new profile"},
+    {"wait": {"drivers": [{"human": true}]}, "name": "profile saved"},
+    {"screenshot": "multiplayer"},
+    {"tap": "Space", "until": {"screen": "race_setup"}, "max_taps": 100, "name": "Host race"},
+    {"tap": "Tab", "name": "focus Track"},
+    {"press": "ControlLeft"},
+    {"tap": "KeyF", "name": "search tracks"},
+    {"release": "ControlLeft"},
+    {"tap": "KeyA"},
+    {"tap": "KeyR"},
+    {"tap": "KeyA"},
+    {"tap": "KeyG"},
+    {"tap": "KeyO"},
+    {"tap": "KeyN"},
+    {"tap": "Enter", "name": "back to the grid"},
+    {"tap": "Space", "name": "select Aragon"},
+    {"wait": {"tracks": ["Aragon"]}},
+    {"check": {"screen": "race_setup", "tracks": ["Aragon"], "drivers": [{"human": true}]}},
+    {"screenshot": "host-setup"}
+  ]
+}

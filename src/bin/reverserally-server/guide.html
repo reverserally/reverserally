@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add-on guide · ReverseRally</title>
+<link rel="icon" href="data:,">
+<style>
+  /* shared styles */
+  html { scroll-padding-top: 40px }
+  main { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start;
+         gap: 40px; max-width: 1200px; margin: 32px auto; padding: 0 24px }
+  nav { position: sticky; top: 32px; max-height: calc(100vh - 52px); overflow-y: auto }
+  .wordmark { margin-bottom: 14px }
+  nav a { display: block; padding: 5px 0; text-decoration: none }
+  nav a:hover, nav a:focus-visible { text-decoration: underline }
+  article { padding: 8px 0 32px; overflow-wrap: anywhere }
+  h1, h2, h3 { margin: 40px 0 16px }
+  h1 { font-size: 34px }
+  h2, h3 { font-size: 26px }
+  h1:first-child { margin-top: 0 }
+  code, pre { font-family: inherit }
+  code { background: var(--panel); padding: 2px 4px }
+  pre { background: var(--ink); color: var(--paper); padding: 16px; overflow: auto; font-size: .9rem }
+  pre code { background: transparent; padding: 0 }
+  pre .language-sh { display: block; white-space: pre-wrap; text-wrap: balance }
+  table { width: 100%; border-collapse: collapse; font-size: .94em }
+  th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule) }
+  th { background: var(--panel) }
+  @media (max-width: 800px) {
+    main { display: block; padding: 0; margin: 0 }
+    nav { position: static; max-height: none; padding: 16px 20px }
+    nav a { display: inline-block; margin-right: 14px; font-size: 14px }
+    .wordmark { margin-bottom: 8px }
+    article { padding: 16px 18px }
+    th, td { padding: 8px 5px }
+    html { scroll-padding-top: 18px }
+  }
+</style>
+<main>
+  <nav aria-label="Add-on guide">
+    <header class="wordmark">ReverseRally</header>
+    <a href="#add-on-interface">Add-on guide</a>
+    <a href="#develop-an-add-on">Getting started</a>
+    <a href="#local-web-add-ons">Local server</a>
+    <a href="#calling-the-api">Web API</a>
+    <a href="#quick-race-source">Quick Race source</a>
+    <a href="#catalog">Catalog</a>
+    <a href="#preview-export">Previews</a>
+    <a href="#race-requests">Race requests</a>
+    <a href="#result-file">Race outcome</a>
+    <a href="#career-modes">Career modes</a>
+    <a href="#season-files">Season files</a>
+    <a href="#schemas">JSON schemas</a>
+    <a href="#official-race-results-for-add-ons">Result history</a>
+  </nav>
+  <article><!-- content --></article>
+</main>
+</html>

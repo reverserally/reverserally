@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReverseRally race request",
+  "description": "One race an add-on starts with `--race FILE`; see docs/ADDONS.md. The game also checks what a schema cannot: that paths exist, that profile IDs are unique, and that rally stages have no qualifying.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "request_id", "track", "roster"],
+  "oneOf": [
+    { "required": ["laps"] },
+    { "required": ["minutes"] },
+    { "required": ["kilometers"] }
+  ],
+  "properties": {
+    "schema": { "const": 1 },
+    "request_id": {
+      "description": "Echoed in the result file and in the snapshot's `request.id`.",
+      "$ref": "#/$defs/id"
+    },
+    "track": {
+      "description": "Track path: relative to the request file's folder, absolute, or starting with `${REVERSERALLY_EXTERNAL_ASSETS}/`.",
+      "$ref": "#/$defs/path"
+    },
+    "laps": { "$ref": "#/$defs/length" },
+    "minutes": { "$ref": "#/$defs/length" },
+    "kilometers": { "$ref": "#/$defs/length" },
+    "roster": {
+      "description": "The drivers in grid order, which is also the qualifying order.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": { "$ref": "#/$defs/driver" }
+    },
+    "reverse": { "type": "boolean" },
+    "qualifying": { "$ref": "#/$defs/qualifying" },
+    "seed": {
+      "description": "World seed.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "weather": { "$ref": "#/$defs/weather" },
+    "lighting": { "$ref": "#/$defs/lighting" },
+    "use_track_time": { "type": "boolean" },
+    "use_track_weather": { "type": "boolean" },
+    "rolling_start": { "type": "boolean" },
+    "slipstream": { "enum": ["off", "low", "moderate", "high"] },
+    "blue_flags": { "type": "boolean" },
+    "missed_checkpoints": { "enum": ["off", "warn", "time_penalty"] },
+    "rally": { "$ref": "#/$defs/rally" },
+    "extended_starting_grid": { "type": "boolean" },
+    "extended_grid_wave_time": {
+      "description": "Seconds between departure waves, 0 to 3 in 0.1-second steps, or \"auto\" to time each race's waves from its start.",
+      "enum": ["auto", 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3]
+    },
+    "points": { "$ref": "#/$defs/points" },
+    "consumables": { "$ref": "#/$defs/consumables" },
+    "race_setup": { "$ref": "#/$defs/race_setup" }
+  },
+  "if": {
+    "required": ["rally"],
+    "properties": { "rally": { "required": ["enabled"], "properties": { "enabled": { "const": true } } } }
+  },
+  "then": {
+    "description": "Rally stages race laps, without qualifying.",
+    "required": ["laps"]
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]{1,80}$"
+    },
+    "path": { "type": "string", "minLength": 1 },
+    "length": { "type": "integer", "minimum": 1, "maximum": 999 },
+    "driver": {
+      "description": "A roster entry. A `profile_id` naming one of the player's profiles races as that profile, which fills every field the entry leaves out without being changed. Any other ID is the add-on's own driver and needs a `car`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile_id"],
+      "not": { "required": ["car_name", "car_index"] },
+      "properties": {
+        "profile_id": { "$ref": "#/$defs/id" },
+        "car": {
+          "description": "Car pack path, resolved like `track`.",
+          "$ref": "#/$defs/path"
+        },
+        "car_index": {
+          "description": "The car's `index` in the catalog. Give this or `car_name`, not both.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "car_name": { "type": "string", "minLength": 1 },
+        "name": {
+          "description": "1 to 40 printable characters.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "\\S"
+        },
+        "short_name": {
+          "description": "Exactly three printable characters without spaces.",
+          "type": "string",
+          "pattern": "^\\S{3}$"
+        },
+        "controller": { "enum": ["human", "ai"] },
+        "skill": {
+          "description": "AI drivers only; defaults to 100.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "pace": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "consistency": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "aggression": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "input_slot": {
+          "description": "Human drivers only. Humans take slots in roster order unless an entry sets one.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        },
+        "bindings": {
+          "description": "Human drivers only: accelerate, brake, left and right, as the profile editor names them (such as `KeyW` or `Pad1:RightTrigger2`).",
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "recovery_binding": { "type": "string", "minLength": 1 },
+        "statistics_epoch": {
+          "description": "Copied from the profile; an add-on leaves it out.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "primary_color": { "$ref": "#/$defs/paint" },
+        "secondary_color": { "$ref": "#/$defs/paint" },
+        "helmet_color": { "$ref": "#/$defs/paint" },
+        "car_style": { "$ref": "#/$defs/car_style" },
+        "start_condition": { "$ref": "#/$defs/condition" },
+        "car_tuning": { "$ref": "#/$defs/car_tuning" }
+      }
+    },
+    "paint": {
+      "oneOf": [
+        { "type": "string", "pattern": "^#?[0-9A-Fa-f]{6}$" },
+        {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "type": "integer", "minimum": 0, "maximum": 255 }
+        }
+      ]
+    },
+    "car_style": {
+      "description": "Choices left out follow the player's graphics options.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hd_model": { "type": "boolean" },
+        "wheels": { "enum": ["off", "sphere", "cylinder"] },
+        "hd_head": { "type": "boolean" },
+        "textures": { "type": "boolean" }
+      }
+    },
+    "car_tuning": {
+      "description": "Multipliers on the car's own handling parameters. A field left out keeps the car's value. The tuned car is a different car to results, lap history and records.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "air_resistance": { "$ref": "#/$defs/multiplier" },
+        "downforce": { "$ref": "#/$defs/multiplier" },
+        "power": { "$ref": "#/$defs/multiplier" },
+        "top_speed": { "$ref": "#/$defs/multiplier" },
+        "sliding": { "$ref": "#/$defs/multiplier" },
+        "mass": { "$ref": "#/$defs/multiplier" },
+        "balance": { "$ref": "#/$defs/multiplier" },
+        "grip": { "$ref": "#/$defs/surfaces" },
+        "slowdown": { "$ref": "#/$defs/surfaces" }
+      }
+    },
+    "surfaces": {
+      "description": "One multiplier per surface.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "oil": { "$ref": "#/$defs/multiplier" },
+        "tarmac": { "$ref": "#/$defs/multiplier" },
+        "tarmac_2": { "$ref": "#/$defs/multiplier" },
+        "grass": { "$ref": "#/$defs/multiplier" },
+        "mud": { "$ref": "#/$defs/multiplier" },
+        "gravel": { "$ref": "#/$defs/multiplier" },
+        "gravel_2": { "$ref": "#/$defs/multiplier" },
+        "sand": { "$ref": "#/$defs/multiplier" },
+        "sand_2": { "$ref": "#/$defs/multiplier" },
+        "snow": { "$ref": "#/$defs/multiplier" },
+        "ice": { "$ref": "#/$defs/multiplier" },
+        "kerb": { "$ref": "#/$defs/multiplier" },
+        "kerb_2": { "$ref": "#/$defs/multiplier" },
+        "loose_gravel": { "$ref": "#/$defs/multiplier" }
+      }
+    },
+    "multiplier": {
+      "description": "1 keeps the car's value.",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 2
+    },
+    "condition": {
+      "description": "A car's state in the vehicle model's raw units. A field left out starts new.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "damage_raw": {
+          "description": "0 is undamaged; 65208 is what the meters show as 100%.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65207
+        },
+        "fuel_raw": {
+          "description": "65535 is a full tank.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "tyre_condition_raw": {
+          "description": "65535 is new; 0 is worn out.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        }
+      }
+    },
+    "qualifying": {
+      "description": "A zero length for the chosen `distance` means no qualifying.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "contact_penalty", "distance", "laps", "minutes"],
+      "properties": {
+        "start": { "enum": ["flying", "staggered", "solo"] },
+        "contact_penalty": { "enum": ["off", "human_only", "on"] },
+        "distance": { "enum": ["laps", "minutes"] },
+        "laps": { "type": "integer", "minimum": 0, "maximum": 999 },
+        "minutes": { "type": "integer", "minimum": 0, "maximum": 999 }
+      }
+    },
+    "weather": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preset", "mode", "scenario", "cycle_minutes", "variability", "rain_chance"],
+      "properties": {
+        "preset": {
+          "enum": ["default", "random", "clear", "partly_cloudy", "overcast", "foggy", "light_rain", "moderate_rain", "heavy_rain"]
+        },
+        "mode": { "enum": ["fixed", "scenario", "random"] },
+        "scenario": { "enum": ["passing_rain", "clearing", "rain", "showers", "cloudy", "random"] },
+        "cycle_minutes": {
+          "description": "0 is Auto.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "variability": { "enum": ["low", "medium", "high"] },
+        "rain_chance": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_time", "cycle_minutes"],
+      "properties": {
+        "start_time": {
+          "description": "Minutes after midnight, or a random time.",
+          "oneOf": [
+            { "type": "integer", "minimum": 0, "maximum": 1439 },
+            { "enum": ["random", "random_day"] }
+          ]
+        },
+        "cycle_minutes": {
+          "description": "Length of a day/night cycle; 0 keeps the start time.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        }
+      }
+    },
+    "rally": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "start_interval"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "start_interval": {
+          "description": "Whole seconds between stage starts.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20,
+          "multipleOf": 1
+        }
+      }
+    },
+    "points": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["positions", "fastest_lap", "lead_lap", "most_laps_led"],
+      "properties": {
+        "positions": {
+          "description": "Points for first to twenty-fourth place.",
+          "type": "array",
+          "minItems": 24,
+          "maxItems": 24,
+          "items": { "$ref": "#/$defs/award" }
+        },
+        "fastest_lap": { "$ref": "#/$defs/award" },
+        "lead_lap": { "$ref": "#/$defs/award" },
+        "most_laps_led": { "$ref": "#/$defs/award" },
+        "pole": { "$ref": "#/$defs/award" }
+      }
+    },
+    "award": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "consumables": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tyre_wear", "fuel_use", "damage", "car_collision_damage", "scenery_collision_damage", "fuel_mass", "terminal_damage"],
+      "properties": {
+        "tyre_wear": { "$ref": "#/$defs/percent" },
+        "fuel_use": { "$ref": "#/$defs/percent" },
+        "damage": { "$ref": "#/$defs/percent" },
+        "car_collision_damage": { "$ref": "#/$defs/collision_damage" },
+        "scenery_collision_damage": { "$ref": "#/$defs/collision_damage" },
+        "fuel_mass": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "terminal_damage": { "type": "boolean" }
+      }
+    },
+    "percent": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "collision_damage": {
+      "description": "A negative value follows `damage`.",
+      "type": "integer",
+      "minimum": -32768,
+      "maximum": 100
+    },
+    "race_setup": {
+      "description": "A saved season's `race_setup` object.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rewind", "recovery", "ai_skill_mode", "ai_dynamic_baseline_mode", "ai_dynamic_baseline", "ai_dynamic_range", "ai_challenge", "ai_race_adjustment", "ai_catch_up", "ai_consistency_override", "ai_aggression_override", "ai_skill_randomisation"],
+      "properties": {
+        "rewind": { "type": "boolean" },
+        "recovery": { "type": "boolean" },
+        "ai_skill_mode": { "enum": ["fixed", "dynamic"] },
+        "ai_dynamic_baseline_mode": { "enum": ["auto", "manual"] },
+        "ai_dynamic_baseline": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "ai_dynamic_range": { "enum": ["none", "low", "medium", "high"] },
+        "ai_challenge": { "enum": ["relaxed", "balanced", "challenging"] },
+        "ai_race_adjustment": { "enum": ["none", "low", "medium", "high"] },
+        "ai_catch_up": { "enum": ["none", "low", "medium", "high"] },
+        "ai_consistency_override": {
+          "description": "null uses each driver's own consistency.",
+          "oneOf": [{ "type": "null" }, { "type": "integer", "minimum": 0, "maximum": 10 }]
+        },
+        "ai_aggression_override": {
+          "description": "null uses each driver's own aggression.",
+          "oneOf": [{ "type": "null" }, { "type": "integer", "minimum": 1, "maximum": 10 }]
+        },
+        "ai_skill_randomisation": { "type": "integer", "minimum": 0, "maximum": 20 }
+      }
+    }
+  }
+}

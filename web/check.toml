@@ -1,0 +1,4 @@
+# Added to either browser build by `cargo xtask wasm --check`. Cargo appends
+# these flags to threaded.toml's, and caps lints in dependencies.
+[target.wasm32-unknown-unknown]
+rustflags = ["-Dwarnings"]

@@ -1,0 +1,93 @@
+{
+  "aggression": 5,
+  "bindings": [
+    "KeyW",
+    "KeyS",
+    "KeyA",
+    "KeyD"
+  ],
+  "car": "@ROOT@/test.car",
+  "car_index": 0,
+  "consistency": 10,
+  "controller": "human",
+  "folder": "",
+  "helmet_color": null,
+  "id": "default-02",
+  "name": "AI 1",
+  "pace": 5,
+  "primary_color": [
+    30,
+    180,
+    255
+  ],
+  "recovery_binding": null,
+  "schema_version": "0.6.3",
+  "secondary_color": [
+    230,
+    235,
+    240
+  ],
+  "short_name": "A01",
+  "skill": null,
+  "statistics": {
+    "applied_races": [
+      "000000000000000018e9fccfca090cc6-11bf55-1b"
+    ],
+    "awarded_seasons": [],
+    "epoch": 0,
+    "fastest_laps": 1,
+    "finishes": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "season_finishes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "total_points": 32
+  }
+}

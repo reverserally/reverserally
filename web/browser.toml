@@ -1,0 +1,5 @@
+# Both browser runtimes. Lockstep peers may run either one, so both compile the
+# simulation and its standard library, including math functions, with one
+# pinned compiler and the same standard library source.
+[unstable]
+build-std = ["std", "panic_abort"]

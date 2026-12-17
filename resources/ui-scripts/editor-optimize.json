@@ -1,0 +1,19 @@
+{
+  "timeout": 60,
+  "steps": [
+    {"wait": {"screen": "editor", "editor": {"document": "Aragon.track", "tasks": []}}, "timeout": 300, "name": "editor ready"},
+    {"check": {"editor": {"mode": "track", "view": "2d", "optimizer": null}}},
+    {"screenshot": "editor"},
+    {"click": "AI line", "name": "select the AI line layer"},
+    {"wait": {"editor": {"layer": "AI line"}}},
+    {"wait": {"control": "Optimize AI line"}, "name": "calibration cars listed"},
+    {"click": "Optimize AI line"},
+    {"wait": {"editor": {"tasks": ["optimizer"]}}},
+    {"wait": {"editor": {"optimizer": {"iterations": {"at_least": 3}, "gain": {"at_least": 0.01}}}}, "timeout": 600, "name": "a few iterations find a faster line"},
+    {"screenshot": "optimizing"},
+    {"click": "Stop and apply the best line"},
+    {"wait": {"editor": {"tasks": [], "optimizer": null}}},
+    {"check": {"editor": {"layer": "AI line", "status_contains": "AI line optimized"}}},
+    {"screenshot": "optimized"}
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReverseRally catalog",
+  "description": "The cars and tracks `--catalog FILE` lists; see docs/ADDONS.md. Later releases may add fields, so a reader ignores fields it does not know.",
+  "type": "object",
+  "required": ["schema", "game_version", "data_dir", "cars", "tracks", "warnings"],
+  "properties": {
+    "schema": { "const": 1 },
+    "game_version": { "type": "string" },
+    "data_dir": { "type": "string" },
+    "cars": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/car" }
+    },
+    "tracks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/track" }
+    },
+    "warnings": {
+      "description": "Files that could not be read.",
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "car": {
+      "description": "One car of a pack. A car that cannot race has `error` instead of `stats`.",
+      "type": "object",
+      "required": ["path", "group", "name", "index", "sha256", "hd"],
+      "properties": {
+        "path": {
+          "description": "Absolute pack path, usable as a roster entry's `car`.",
+          "type": "string"
+        },
+        "group": {
+          "description": "The pack name.",
+          "type": "string"
+        },
+        "name": { "type": "string" },
+        "index": {
+          "description": "A roster entry's `car_index`.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "description": "Car definition identity, as results report `car.sha256`.",
+          "$ref": "#/$defs/sha256"
+        },
+        "hd": { "type": "boolean" },
+        "hd_wheels": {
+          "description": "HD cars only.",
+          "type": "boolean"
+        },
+        "hd_head": {
+          "description": "HD cars only.",
+          "type": "boolean"
+        },
+        "hd_texture": {
+          "description": "HD cars only.",
+          "type": "boolean"
+        },
+        "stats": {
+          "description": "Speeds in metres per second, mass in kilograms.",
+          "type": "object",
+          "required": ["top_speed", "acceleration", "tarmac_cornering", "offroad_cornering", "mass"],
+          "properties": {
+            "top_speed": { "type": "number" },
+            "acceleration": {
+              "description": "Average speed over a 100 m standing start.",
+              "type": "number"
+            },
+            "tarmac_cornering": { "type": "number" },
+            "offroad_cornering": { "type": "number" },
+            "mass": { "type": "number" }
+          }
+        },
+        "error": { "type": "string" }
+      }
+    },
+    "track": {
+      "description": "One track file. A track that cannot race has `error`.",
+      "type": "object",
+      "required": ["path", "name", "group", "course_sha256"],
+      "properties": {
+        "path": {
+          "description": "Absolute path, usable as a race request's `track`.",
+          "type": "string"
+        },
+        "name": { "type": "string" },
+        "group": {
+          "description": "The track's folder.",
+          "type": "string"
+        },
+        "grid_slots": { "type": "integer", "minimum": 0 },
+        "gr2": { "type": "boolean" },
+        "ai_route": {
+          "description": "AI drivers can race it.",
+          "type": "boolean"
+        },
+        "pit_crews": {
+          "description": "Cars can be serviced.",
+          "type": "boolean"
+        },
+        "lap_meters": { "type": "integer", "minimum": 0 },
+        "course_sha256": {
+          "description": "The identities results report as `track.sha256` for each direction; null for a track that cannot race.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["forward", "reverse"],
+              "properties": {
+                "forward": { "$ref": "#/$defs/sha256" },
+                "reverse": {
+                  "description": "null for a track that cannot be reversed.",
+                  "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/sha256" }]
+                }
+              }
+            }
+          ]
+        },
+        "error": { "type": "string" }
+      }
+    }
+  }
+}

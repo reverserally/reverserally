@@ -1,0 +1,12 @@
+{
+  "cars": [
+    {
+      "car": "@ROOT@/test.car",
+      "car_index": 0,
+      "style": {
+        "hd_model": false
+      }
+    }
+  ],
+  "schema_version": "0.5.0"
+}

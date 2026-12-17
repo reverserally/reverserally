@@ -1,0 +1,26 @@
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.mjs text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.cmd text eol=crlf
+*.sh text eol=lf
+/resources/update-feed.url text eol=lf
+*.car binary
+*.trk binary
+*.pal binary
+*.wav binary
+
+# Preserve upstream bytes, including line endings and whitespace.
+third_party/dxc/*/*.dll binary
+third_party/dxc/LICENSE-*.txt -text -whitespace
+resources/fonts/editor/** -text -whitespace
+*.rrmat binary
+/assets/terrain-tools/models/* binary
+/assets/terrain-tools/windows/** binary
+/assets/terrain-tools/windows/llvm21/build.json text eol=lf
+/tools/terrain-runner/* text eol=lf
+*.sqlite binary
+*.rrr binary
+*.sqlite binary
