@@ -46,7 +46,7 @@ jobs:
           # Compare the complete trees, including removals and both sides of
           # renames. Only a successful, empty diff allows us to skip.
           if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]] && git diff --quiet --no-renames "$BASE" "$GITHUB_SHA" -- \
-            ':!*.md' ':!site/' \
+            ':!*.md' ':!site/' ':!.github/ISSUE_TEMPLATE/' \
             ':!assets/cars/*.car' ':!assets/car-sources/*.glb' ':!assets/car-sources/*.json' \
             ':!assets/tracks/*.track' ':!assets/tracks/*.trk' ':!assets/tracks/*.TRK' \
             ':!assets/palettes/*.pal' ':!assets/palettes/*.gpl' \
