@@ -33,15 +33,19 @@ ReverseRally automatically checks for updates and offers new versions in the mai
 
 ## System requirements
 
-You need a graphics card and driver that support Vulkan or, on Windows, DirectX 12 with Shader Model 6.0. Based on pre-release testing, we recommend an NVIDIA GeForce GTX 960M or equivalent as a minimum.
+You need a graphics card and driver that support Vulkan or, on Windows, DirectX 12 with Shader Model 6.0. Based on pre-release testing, an NVIDIA GeForce GTX 960M or equivalent is recommended as a minimum.
 
 ## Having trouble?
 
 Update your graphics driver if the game cannot find a GPU. For a missing `VCRUNTIME140.dll`, install the [Microsoft x64 runtime](https://aka.ms/vc14/vc_redist.x64.exe).
 
-[Report a bug or suggest a feature](https://github.com/reverserally/reverserally/issues/new/choose).
+## Feedback
 
-For technical issues, attach `rr.log` from your data folder before starting the game again. You can open the folder from **Settings → Files**. Remove personal details, credentials and multiplayer invitations before uploading the log.
+[Bug reports and feature requests](https://github.com/reverserally/reverserally/issues/new/choose) are welcome. External pull requests are not currently accepted.
+
+If you suspect a security vulnerability, follow the [security policy](https://github.com/reverserally/reverserally/security/policy) to report it privately.
+
+For public bug reports, attach `rr.log` from your data folder before starting the game again. You can open the folder from **Settings → Files**. Remove personal details, credentials and multiplayer invitations before uploading the log.
 
 ## Build and share
 

@@ -11,7 +11,7 @@ body:
   - type: textarea
     id: steps
     attributes:
-      label: How can we reproduce it?
+      label: How can the problem be reproduced?
       description: If you know the steps, include the car, track and race settings that matter.
   - type: input
     id: version
