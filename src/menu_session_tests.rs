@@ -1790,9 +1790,10 @@ fn car_hud_slow_motion_is_held_only_and_keeps_complete_worlds_and_replays_exact(
             world.resource_mut::<ViewState>().hud_hidden = hidden;
             options.preferences.effects.car_hud_slow_motion = enabled;
             crate::render::apply_options(&mut world, &options, &fields);
-            let inputs = crate::input::sample_bindings(
+            let inputs = crate::input::sample_driving(
                 world.resource::<ButtonInput<KeyCode>>(),
                 &world.non_send::<Simulation>().bridge.bindings,
+                None,
             )
             .0;
             let tick = world.non_send::<Simulation>().bridge.tick;

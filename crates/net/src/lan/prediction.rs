@@ -1,6 +1,6 @@
 //! Bounded speculative native world, isolated from presentation and publication.
 use crate::{
-    physics::{paged::Paged, rasters::Rasters},
+    physics::{controls, paged::Paged, rasters::Rasters},
     recording::Schema,
     session::{
         Session,
@@ -194,12 +194,7 @@ impl Prediction {
         );
         ensure!(tick >= self.authoritative_tick, "Prediction tick regressed");
         ensure!(
-            controls.len() == self.session.world.cars.len()
-                && controls
-                    .iter()
-                    .flatten()
-                    .copied()
-                    .all(crate::physics::controls::valid),
+            controls::valid_frame(&controls, self.session.world.cars.len()),
             "Invalid predicted host input"
         );
         let (mut restored, race_value) = match rasters {
@@ -322,7 +317,7 @@ impl Prediction {
             "Prediction input sequence regressed"
         );
         ensure!(
-            keys.iter().copied().all(crate::physics::controls::valid),
+            keys.iter().copied().all(controls::valid),
             "Invalid prediction input"
         );
         self.last_sequence = sequence;

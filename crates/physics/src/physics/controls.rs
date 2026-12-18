@@ -6,6 +6,10 @@ pub fn valid(value: u8) -> bool {
     matches!(value, 0 | 1 | 0x81..=0xe3)
 }
 
+pub fn valid_frame(inputs: &[[u8; 4]], drivers: usize) -> bool {
+    inputs.len() == drivers && inputs.iter().flatten().copied().all(valid)
+}
+
 pub fn encode(percent: u8) -> u8 {
     match percent {
         0 => 0,

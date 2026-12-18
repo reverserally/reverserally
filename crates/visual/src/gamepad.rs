@@ -39,28 +39,23 @@ struct Analog {
 }
 
 impl Analog {
-    fn calibrated(&self, deadzone: u8) -> u8 {
-        // Keep GR1's truncation after mapping the remaining
-        // half-axis to the full range. Zero preserves the original rounding.
-        let percent = self.raw * 100.;
-        if deadzone == 0 {
-            return percent as u8;
-        }
-        let cut = f32::from(deadzone);
-        ((percent - cut).max(0.) * 100. / (100. - cut)) as u8
-    }
-
     fn sample(&mut self, value: f32, deadzone: u8) {
-        self.raw = if value.is_finite() {
-            value.clamp(0., 1.)
-        } else {
-            0.
-        };
-        let percent = self.calibrated(deadzone);
+        // A reversal cancels the opposite tap. A release to zero preserves it.
         if value < 0. || !value.is_finite() {
-            // Moving onto the opposite half-axis supersedes the earlier direction.
             self.tap = 0;
-        } else if percent != 0 && (self.percent == 0 || self.tap != 0) {
+            self.raw = 0.;
+            self.percent = 0;
+            return;
+        }
+        self.raw = value.min(1.);
+        // At zero deadzone preserve GR1's truncation without extra rounding.
+        let mut percent = self.raw * 100.;
+        if deadzone != 0 {
+            let cut = f32::from(deadzone);
+            percent = (percent - cut).max(0.) * 100. / (100. - cut);
+        }
+        let percent = percent as u8;
+        if percent != 0 && (self.percent == 0 || self.tap != 0) {
             self.tap = percent;
         }
         self.percent = percent;
@@ -86,7 +81,7 @@ impl Gamepads {
         for pad in &mut self.pads {
             for (name, axis) in GAMEPAD_CONTROLS.iter().zip(&mut pad.analog) {
                 if name.contains("Stick") {
-                    axis.percent = axis.calibrated(deadzone);
+                    axis.sample(axis.raw, deadzone);
                     axis.tap = 0;
                 }
             }
@@ -199,25 +194,7 @@ impl Gamepads {
             }
             _ => return,
         };
-        let Some(pad) = self
-            .pads
-            .iter_mut()
-            .find(|p| p.connected && p.entity == Some(entity))
-        else {
-            return;
-        };
-        let deadzone = if name.contains("Stick") {
-            self.stick_deadzone
-        } else {
-            0
-        };
-        for (control, axis) in GAMEPAD_CONTROLS.iter().zip(&mut pad.analog) {
-            if *control == name || control.strip_suffix('+') == Some(name.as_str()) {
-                axis.sample(value, deadzone);
-            } else if control.strip_suffix('-') == Some(name.as_str()) {
-                axis.sample(-value, deadzone);
-            }
-        }
+        self.control(entity, &name, value, true);
     }
 
     fn event(&mut self, event: &GamepadEvent) {
@@ -259,34 +236,39 @@ impl Gamepads {
             }
             return;
         }
-        let (entity, name, value, axis) = match event {
-            GamepadEvent::Button(e) => (e.entity, format!("{:?}", e.button), e.value, false),
-            GamepadEvent::Axis(e) => (e.entity, format!("{:?}", e.axis), e.value, true),
+        let (entity, name, value) = match event {
+            GamepadEvent::Button(e) => (e.entity, format!("{:?}", e.button), e.value),
+            GamepadEvent::Axis(e) => (e.entity, format!("{:?}", e.axis), e.value),
             GamepadEvent::Connection(_) => unreachable!(),
         };
+        self.control(entity, &name, value, false);
+    }
+
+    fn control(&mut self, entity: Entity, name: &str, value: f32, raw: bool) {
         let Some(pad) = self
             .pads
             .iter_mut()
-            .find(|p| p.entity == Some(entity) && p.connected)
+            .find(|p| p.connected && p.entity == Some(entity))
         else {
             return;
         };
-        // Reject non-finite values as neutral. Hysteresis avoids chatter near the threshold.
-        let value = if value.is_finite() { value } else { 0. };
         for (i, control) in GAMEPAD_CONTROLS.iter().enumerate() {
-            let strength = if axis {
-                if control.strip_suffix('-') == Some(name.as_str()) {
-                    -value
-                } else if control.strip_suffix('+') == Some(name.as_str()) {
-                    value
-                } else {
-                    continue;
-                }
-            } else if *control == name {
-                value
-            } else {
-                continue;
+            let strength = match control.strip_prefix(name) {
+                Some("" | "+") => value,
+                Some("-") => -value,
+                _ => continue,
             };
+            if raw {
+                let deadzone = if name.contains("Stick") {
+                    self.stick_deadzone
+                } else {
+                    0
+                };
+                pad.analog[i].sample(strength, deadzone);
+                continue;
+            }
+            // Filtered buttons use hysteresis to avoid chatter near the threshold.
+            let strength = if strength.is_finite() { strength } else { 0. };
             let held = strength >= if pad.held[i] { 0.35 } else { 0.5 };
             if held && !pad.held[i] && !pad.press_order.contains(&i) {
                 pad.press_order.push(i);

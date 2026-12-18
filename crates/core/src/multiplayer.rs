@@ -41,7 +41,9 @@ use crate::{
 };
 use anyhow::{Context, Result, ensure};
 use diagnostics::Stage;
-use reverserally_engine::{assets, recording::Schema, session::observation::Controls};
+use reverserally_engine::{
+    assets, physics::controls, recording::Schema, session::observation::Controls,
+};
 use reverserally_net::lan::{self, Asset, Inputs, Message, Packet, Phase, transport::Connection};
 use serde_json::{Value, json};
 use std::{
@@ -713,8 +715,7 @@ impl Network {
 
     fn latch_keys(&mut self, keys: Controls, focused: bool) {
         if focused && !self.paused {
-            self.pending_keys =
-                reverserally_engine::physics::controls::with_taps(keys, self.pending_keys);
+            self.pending_keys = controls::with_taps(keys, self.pending_keys);
         } else {
             self.pending_keys = [0; 4];
         }
@@ -1016,12 +1017,7 @@ impl Network {
                 echo_ms,
             } if !self.host => {
                 ensure!(
-                    controls.len() == sim.current.count
-                        && controls
-                            .iter()
-                            .flatten()
-                            .copied()
-                            .all(reverserally_engine::physics::controls::valid),
+                    controls::valid_frame(&controls, sim.current.count),
                     "Invalid authoritative controls"
                 );
                 if sequence <= self.accepted_sequence {

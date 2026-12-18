@@ -700,13 +700,6 @@ pub fn binding_name(key: bevy::input::keyboard::KeyCode) -> Option<&'static str>
     };
     reverserally_engine::profiles::key_allowed(name).then_some(name)
 }
-pub fn sample_bindings(
-    keys: &bevy::prelude::ButtonInput<bevy::input::keyboard::KeyCode>,
-    bindings: &[[String; 4]; crate::bridge::MAX_PLAYERS],
-) -> (crate::bridge::InputFrame, crate::bridge::InputFrame) {
-    sample_driving(keys, bindings, None)
-}
-
 pub fn sample_driving(
     keys: &bevy::prelude::ButtonInput<bevy::input::keyboard::KeyCode>,
     bindings: &[[String; 4]; crate::bridge::MAX_PLAYERS],
@@ -734,9 +727,8 @@ pub fn driving_shortcuts(
     bindings: &[[String; 4]; crate::bridge::MAX_PLAYERS],
     pads: Option<&reverserally_visual::gamepad::Gamepads>,
 ) -> crate::bridge::InputFrame {
-    std::array::from_fn(|i| {
-        std::array::from_fn(|j| {
-            let binding = &bindings[i][j];
+    bindings.each_ref().map(|driver| {
+        driver.each_ref().map(|binding| {
             u8::from(
                 physical_key(binding).is_some_and(|k| keys.just_pressed(k))
                     || pads.is_some_and(|p| p.pressed(binding)),
@@ -909,7 +901,7 @@ pub mod tests {
         assert!(bindings.pressed(&keys, "rewind"));
         let profiles = std::array::from_fn(|_| reverserally_engine::profiles::default_bindings());
         keys.press(KeyCode::ArrowUp);
-        assert_eq!(sample_bindings(&keys, &profiles).0[0], [1, 0, 0, 0]);
+        assert_eq!(sample_driving(&keys, &profiles, None).0[0], [1, 0, 0, 0]);
         for action in reverserally_engine::keybinds::SHORTCUTS {
             for binding in action.defaults {
                 for key in reverserally_engine::keybinds::binding_parts(binding) {
@@ -1093,7 +1085,7 @@ pub mod tests {
         let mut keys = ButtonInput::default();
         keys.press(KeyCode::ArrowUp);
         keys.press(KeyCode::KeyD);
-        let (held, pressed) = sample_bindings(&keys, &bindings);
+        let (held, pressed) = sample_driving(&keys, &bindings, None);
         assert_eq!(held[0], [1, 0, 0, 0]);
         assert_eq!(held[1], [0, 0, 0, 1]);
         let mut inputs = PlayersInput::default();
@@ -1101,7 +1093,7 @@ pub mod tests {
         keys.release(KeyCode::ArrowUp);
         keys.release(KeyCode::KeyD);
         keys.clear();
-        let (held, _) = sample_bindings(&keys, &bindings);
+        let (held, _) = sample_driving(&keys, &bindings, None);
         let taps = inputs.take(held);
         assert_eq!(taps[0], [1, 0, 0, 0]);
         assert_eq!(taps[1], [0, 0, 0, 1]);

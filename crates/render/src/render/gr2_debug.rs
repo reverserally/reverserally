@@ -8,6 +8,7 @@ use bevy::{
     mesh::PrimitiveTopology,
 };
 use reverserally_engine::physics::{
+    controls,
     gr2_ai::{Context, consistency::Mistake, corridor},
     records::Vehicle,
     shared::Shared,
@@ -424,12 +425,7 @@ fn recorded_inputs(
     let inputs: Vec<reverserally_core::bridge::Controls> =
         serde_json::from_value(event["input"].clone())?;
     anyhow::ensure!(
-        inputs.len() == ids.len()
-            && inputs
-                .iter()
-                .flatten()
-                .copied()
-                .all(reverserally_engine::physics::controls::valid),
+        controls::valid_frame(&inputs, ids.len()),
         "Invalid replay debug input"
     );
     for (slot, id) in ids.iter().enumerate() {

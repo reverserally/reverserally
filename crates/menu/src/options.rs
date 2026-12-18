@@ -51,6 +51,7 @@ pub trait EditorUi {
     fn value(&self, field: Field) -> Value;
     fn commit(&mut self, field: Field, value: Value) -> Result<()>;
     fn adjust(&mut self, delta: i32);
+    fn adjust_field(&mut self, field: Field, delta: i32);
     fn begin_edit(&mut self);
     fn begin_text_edit(&mut self, field: Field);
     fn save_edit(&mut self);
@@ -252,7 +253,9 @@ impl EditorUi for Editor {
         Ok(())
     }
     fn adjust(&mut self, delta: i32) {
-        let field = self.field();
+        self.adjust_field(self.field(), delta);
+    }
+    fn adjust_field(&mut self, field: Field, delta: i32) {
         let old = self.value(field);
         let next = match field.kind {
             Kind::Boolean => json!(!old.as_bool().unwrap()),
@@ -1055,7 +1058,7 @@ fn buttons(
             Action::KeybindGroup(group) => keybinds::select_group(&mut editor, group),
             Action::DrivingDriver(delta) => profiles.switch_driver(&mut editor, delta),
             Action::DrivingBinding(row) => profiles.begin(&mut editor, row),
-            Action::StickDeadzone(delta) => keybinds::adjust_deadzone(&mut editor, delta),
+            Action::StickDeadzone(delta) => editor.adjust_field(STICK_DEADZONE, delta),
             Action::CreateProfile => profiles.create_profile(&mut editor),
             Action::KeybindDefaults => editor.confirm_keybind_defaults = Some(false),
             Action::ConfirmKeybindDefaults(_) => {}
@@ -3479,7 +3482,7 @@ mod tests {
             }
         }
         // Driving has its own row alongside the profile bindings.
-        keybinds::adjust_deadzone(&mut editor, 12);
+        editor.adjust_field(STICK_DEADZONE, 12);
         assert_eq!(editor.draft.stick_deadzone, 12);
         assert!(editor.pending.contains(STICK_DEADZONE.pointer));
         *remaining.pointer_mut(STICK_DEADZONE.pointer).unwrap() = Value::Null;

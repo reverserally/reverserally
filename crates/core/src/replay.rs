@@ -2,7 +2,7 @@
 use anyhow::{Context, Result, ensure};
 use reverserally_engine::{
     assets,
-    physics::{persistence, world::World},
+    physics::{controls, persistence, world::World},
     recording::{self, Schema, Writer},
     reference::Field,
     session::{self, Session, observation::MAX_PLAYERS, transport},
@@ -137,9 +137,7 @@ pub fn verify(path: &Path, regenerate: bool) -> Result<()> {
                 *key = text.parse()?;
             }
             ensure!(
-                input[slot]
-                    .into_iter()
-                    .all(reverserally_engine::physics::controls::valid),
+                input[slot].into_iter().all(controls::valid),
                 "Invalid driving controls"
             );
         }
@@ -360,12 +358,7 @@ pub fn verify_binary(path: &Path, regenerate: bool) -> Result<()> {
                 let event = reader.transition(tick)?;
                 let input: Vec<[u8; 4]> = serde_json::from_value(event["input"].clone())?;
                 ensure!(
-                    input.len() == frame.count
-                        && input
-                            .iter()
-                            .flatten()
-                            .copied()
-                            .all(reverserally_engine::physics::controls::valid),
+                    controls::valid_frame(&input, frame.count),
                     "Invalid replay input at {tick}"
                 );
             }

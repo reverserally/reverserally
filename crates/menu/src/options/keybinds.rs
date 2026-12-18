@@ -65,14 +65,6 @@ pub(super) fn device(editor: &mut Editor, delta: i32) {
     editor.keybind_profile = menu::page(editor.keybind_profile, delta, count, 1);
 }
 
-pub(super) fn adjust_deadzone(editor: &mut Editor, delta: i32) {
-    let value = (i32::from(editor.draft.stick_deadzone) + delta)
-        .clamp(0, i32::from(settings::MAX_STICK_DEADZONE));
-    if let Err(error) = editor.commit(STICK_DEADZONE, json!(value)) {
-        editor.status = error.to_string();
-    }
-}
-
 pub(super) fn navigate(
     editor: &mut Editor,
     keys: &ButtonInput<Key>,
@@ -95,7 +87,7 @@ pub(super) fn navigate(
             && editor.driving.row > 0
             && editor.driving.row == profiles_access.rows(editor.driving.driver)
         {
-            adjust_deadzone(editor, delta);
+            editor.adjust_field(STICK_DEADZONE, delta);
         } else if editor.keybind_focus == Device {
             device(editor, delta);
         } else {

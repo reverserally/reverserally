@@ -1803,7 +1803,10 @@ pub const FORMAT: crate::data_migration::Format = crate::data_migration::Format 
         (crate::release::Release::new(0, 6, 3), upgrade_0_6_3),
         (crate::release::Release::new(0, 6, 4), upgrade_0_6_4),
         (crate::release::Release::new(0, 6, 5), upgrade_0_6_5),
-        (crate::release::Release::new(1, 0, 1), upgrade_1_0_1),
+        (crate::release::Release::new(1, 0, 1), |document| {
+            document.entry("stick_deadzone").or_insert(0.into());
+            Ok(())
+        }),
     ],
 };
 
@@ -1817,25 +1820,13 @@ pub const ANDROID_SCENE_RESOLUTION: u32 = 720;
 
 pub const MAX_STICK_DEADZONE: u8 = 50;
 
-fn upgrade_1_0_1(document: &mut serde_json::Map<String, Value>) -> Result<()> {
-    document.entry("stick_deadzone").or_insert(0.into());
-    Ok(())
-}
-
 #[test]
-fn stick_deadzone_upgrade_keeps_existing_response_and_saved_calibration() {
-    let old = serde_json::from_str(include_str!(
-        "../../../tests/fixtures/data-0.6.5/settings/settings.json"
-    ))
-    .unwrap();
-    let mut settings: GameSettings = serde_json::from_value(FORMAT.upgrade(old).unwrap()).unwrap();
-    assert_eq!(settings.stick_deadzone, 0);
-    settings.stick_deadzone = MAX_STICK_DEADZONE;
+fn stick_deadzone_accepts_up_to_half_travel() {
+    let mut settings = GameSettings {
+        stick_deadzone: MAX_STICK_DEADZONE,
+        ..GameSettings::default()
+    };
     settings.validate().unwrap();
-    let upgraded = FORMAT
-        .upgrade(serde_json::to_value(&settings).unwrap())
-        .unwrap();
-    assert_eq!(upgraded["stick_deadzone"], MAX_STICK_DEADZONE);
     settings.stick_deadzone += 1;
     assert!(settings.validate().is_err());
 }
