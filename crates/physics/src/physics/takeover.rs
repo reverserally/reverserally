@@ -376,7 +376,8 @@ mod tests {
 
     #[test]
     fn a_car_finishing_in_the_pit_lane_follows_it_to_the_exit() {
-        let track = Track::decode(include_bytes!("../../../../fixtures/oval.trk")).unwrap();
+        let track =
+            Track::decode(include_bytes!("../../../../assets/tracks/RR/kaward.trk")).unwrap();
         let mut world = world(&track);
         let racing = |world: &World, p: [f32; 3]| {
             (0..world.ai_racing.len())
@@ -417,7 +418,7 @@ mod tests {
     #[test]
     fn track_racing_line_matches_the_world_it_builds() {
         for bytes in [
-            &include_bytes!("../../../../fixtures/oval.trk")[..],
+            &include_bytes!("../../../../assets/tracks/RR/kaward.trk")[..],
             &include_bytes!("../../../../assets/tracks/RR/Aragon.track")[..],
         ] {
             let mut track = Track::decode(bytes).unwrap();

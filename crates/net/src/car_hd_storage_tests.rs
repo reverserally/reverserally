@@ -21,7 +21,7 @@ pub(crate) mod tests {
         std::fs::create_dir(&root).unwrap();
         let assets = std::path::Path::new(env!("GAME_ROOT")).join("assets");
         let options = json!({
-            "track": assets.join("../fixtures/oval.trk"),
+            "track": assets.join("tracks/RR/kaward.trk"),
             "car_index":0, "car": assets.join("cars/RR/ReverseRally.car"),
             "palette": assets.join("palettes/RR/ReverseRally.pal"),
             "no_scenery": true,

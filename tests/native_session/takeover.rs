@@ -23,7 +23,7 @@ fn session(fixture: &Fixture) -> Session {
         {"car":root.join("cars/RR/ReverseRally.car"),"car_index":0,"controller":"human","input_slot":2,"name":"Replacement"}
     ])).unwrap()).unwrap();
     Session::new(&json!({"roster":fixture.0.join("takeover-roster.json"),
-        "track":root.join("../fixtures/oval.trk"),"palette":root.join("palettes/RR/ReverseRally.pal"),
+        "track":root.join("tracks/RR/kaward.trk"),"palette":root.join("palettes/RR/ReverseRally.pal"),
         "settings_file":fixture.0.join("settings.json"),"laps":5,"network_controllers":true,"extended_starting_grid":true,"no_scenery":true,"seed":216}), &fixture.0).unwrap()
 }
 
@@ -70,7 +70,7 @@ fn finished_human_uses_track_ai_and_ignores_input_across_restore() {
     )
     .unwrap();
     for (track, gr2) in [
-        ("../fixtures/oval.trk", false),
+        ("tracks/RR/kaward.trk", false),
         ("tracks/RR/Aragon.track", true),
     ] {
         let mut live = Session::new(

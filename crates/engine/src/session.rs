@@ -2618,7 +2618,7 @@ mod peer_checkpoint_tests {
         let root = Path::new(env!("GAME_ROOT"));
         let settings = crate::settings::GameSettings::default();
         let options = json!({
-            "track": root.join("fixtures/oval.trk"),
+            "track": root.join("assets/tracks/RR/kaward.trk"),
             "car": root.join("assets/cars/RR/ReverseRally.car"),
             "car_name": "Marshal",
             "palette": root.join("assets/palettes/RR/ReverseRally.pal"),

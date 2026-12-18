@@ -225,9 +225,10 @@ mod tests {
     /// A second and a half of full throttle from the same grid slot, before
     /// the quickest car reaches anything ahead.
     fn launch(car: Car) -> f32 {
-        let track =
-            crate::assets::track::Track::decode(include_bytes!("../../../../fixtures/oval.trk"))
-                .unwrap();
+        let track = crate::assets::track::Track::decode(include_bytes!(
+            "../../../../assets/tracks/RR/kaward.trk"
+        ))
+        .unwrap();
         let roster = [Participant {
             id: IDS[0].into(),
             car,

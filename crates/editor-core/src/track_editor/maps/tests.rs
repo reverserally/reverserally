@@ -171,7 +171,8 @@ fn export_preserves_track_and_existing_destination_on_failed_publish() {
 
 #[test]
 fn gr1_maps_use_gr1_sizes_ids_and_byte_heights() {
-    let bytes = std::fs::read(Path::new(env!("GAME_ROOT")).join("fixtures/oval.trk")).unwrap();
+    let bytes =
+        std::fs::read(Path::new(env!("GAME_ROOT")).join("assets/tracks/RR/kaward.trk")).unwrap();
     let source = Document::decode_trk(&bytes).unwrap();
     assert!(encode(&source, MapFormat::HeightFloat).is_err());
     let surface = encode(&source, MapFormat::Surface).unwrap();

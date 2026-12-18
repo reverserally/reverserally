@@ -1071,7 +1071,7 @@ mod tests {
         fs::create_dir(&temp)?;
         for (from, to) in [
             ("assets/cars/RR/ReverseRally.car", "car.car"),
-            ("fixtures/oval.trk", "track.trk"),
+            ("assets/tracks/RR/kaward.trk", "track.trk"),
             ("assets/palettes/RR/ReverseRally.pal", "palette.pal"),
         ] {
             fs::copy(root.join(from), temp.join(to))?;
@@ -2055,7 +2055,7 @@ mod tests {
         let session = reverserally_engine::session::Session::new(
             &json!({
                 "car":root.join("assets/cars/RR/ReverseRally.car"), "car_index":0,
-                "track":root.join("fixtures/oval.trk"),
+                "track":root.join("assets/tracks/RR/kaward.trk"),
                 "palette":root.join("assets/palettes/RR/ReverseRally.pal"), "no_scenery":true,
             }),
             &temp,

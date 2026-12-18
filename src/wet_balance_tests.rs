@@ -7,7 +7,7 @@ use reverserally_game::{
 };
 
 fn test_world(count: usize) -> World {
-    let track = Track::decode(include_bytes!("../fixtures/oval.trk")).unwrap();
+    let track = Track::decode(include_bytes!("../assets/tracks/RR/DerryringOvl.trk")).unwrap();
     let car = car::decode_pack(include_bytes!("../assets/cars/RR/ReverseRally.car"))
         .unwrap()
         .remove(0);
@@ -48,7 +48,7 @@ fn fixed_step_wet_field_and_rain_stopping() {
             tyre.wet = true;
         }
         let track = reverserally_game::assets::visual::TrackView::geometry(
-            &Track::decode(include_bytes!("../fixtures/oval.trk")).unwrap(),
+            &Track::decode(include_bytes!("../assets/tracks/RR/DerryringOvl.trk")).unwrap(),
         );
         let point = |car: &reverserally_game::physics::records::Vehicle| {
             let p = car.state.vec(0x58);

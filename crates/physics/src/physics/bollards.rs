@@ -212,7 +212,11 @@ mod tests {
     };
 
     fn world(count: usize) -> World {
-        let mut track = Track::decode(include_bytes!("../../../../fixtures/oval.trk")).unwrap();
+        let mut track =
+            Track::decode(include_bytes!("../../../../assets/tracks/RR/kaward.trk")).unwrap();
+        // Leave room for the run past the obstacles at (100, 100).
+        track.size = 200;
+        track.water = 0;
         track.heights.fill(0);
         track.land.fill(1);
         let car = car::decode_pack(include_bytes!(

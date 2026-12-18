@@ -402,7 +402,7 @@ mod tests {
     fn eos_downloads_missing_track_in_bounded_chunks_before_welcome() {
         use crate::lan::sharing::Catalog;
         let root = std::path::Path::new(env!("GAME_ROOT"));
-        let mut bytes = std::fs::read(root.join("fixtures/oval.trk")).unwrap();
+        let mut bytes = std::fs::read(root.join("assets/tracks/RR/kaward.trk")).unwrap();
         // Preserve the course and add an opaque trailer on a disposable copy.
         // Incompressible bytes exercise fragmentation and several chunk requests.
         let mut seed = 129u64;

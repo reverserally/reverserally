@@ -2891,7 +2891,7 @@ mod tests {
 
     #[test]
     fn terrain_meets_the_boundary_exactly_and_settles_away_from_it() {
-        for name in ["../../fixtures/oval.trk", "RR/Aragon.track"] {
+        for name in ["RR/kaward.trk", "RR/Aragon.track"] {
             let asset = load(name);
             let land = Land {
                 profile: Profile::new(&asset, has_water(&asset), &[]),

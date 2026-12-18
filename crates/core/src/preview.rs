@@ -1085,7 +1085,7 @@ pub fn tick(world: &mut World) {
 mod tests {
     use super::*;
 
-    const GR1_COURSE: &str = "../fixtures/oval.trk";
+    const GR1_COURSE: &str = "tracks/RR/kaward.trk";
 
     fn load_payload(track: &str) -> Payload {
         let assets = std::path::PathBuf::from(env!("GAME_ROOT")).join("assets");
@@ -1321,7 +1321,7 @@ mod tests {
         fs::create_dir_all(&root).unwrap();
         let assets = std::path::PathBuf::from(env!("GAME_ROOT")).join("assets");
         let (track, pack) = (
-            assets.join("../fixtures/oval.trk"),
+            assets.join("tracks/RR/kaward.trk"),
             assets.join("cars/RR/ReverseRally.car"),
         );
         let index = reverserally_engine::assets::car::decode_pack(&fs::read(&pack).unwrap())
@@ -1369,7 +1369,7 @@ mod tests {
             (game.clone(), None, "100", "Auto needs a player profile"),
         ] {
             state.pace = Some(Pace { game, driver });
-            state.show(track.clone(), "Surkit".into(), None, false);
+            state.show(track.clone(), "kaward".into(), None, false);
             assert!(state.baseline_job.is_none());
             let info = state.info.as_ref().unwrap();
             assert_eq!(
@@ -1380,14 +1380,14 @@ mod tests {
         }
         // Without a roster context the modal shows no baseline at all.
         state.pace = None;
-        state.show(track.clone(), "Surkit".into(), None, false);
+        state.show(track.clone(), "kaward".into(), None, false);
         assert_eq!(state.info.as_ref().unwrap().baseline, Baseline::default());
 
         state.pace = Some(Pace {
             game: game.clone(),
             driver: driver.clone(),
         });
-        state.show(track.clone(), "Surkit".into(), None, false);
+        state.show(track.clone(), "kaward".into(), None, false);
         let pending = &state.info.as_ref().unwrap().baseline;
         assert_eq!((pending.value.as_str(), pending.adaptive), ("...", true));
         let baseline = settle(&mut state);
@@ -1407,7 +1407,7 @@ mod tests {
             .remove(index);
         reverserally_engine::ai_probe::ensure(
             &database,
-            "Surkit",
+            "kaward",
             reverserally_engine::release::stamp(reverserally_engine::session::PHYSICS),
             reverserally_engine::ai_probe::Request {
                 track: &course,
@@ -1419,7 +1419,7 @@ mod tests {
             },
         )
         .unwrap();
-        state.show(track.clone(), "Surkit".into(), None, false);
+        state.show(track.clone(), "kaward".into(), None, false);
         let baseline = settle(&mut state);
         // A probed course shows its factor as lap time in this car.
         assert!(
@@ -1429,10 +1429,10 @@ mod tests {
         );
         assert_eq!(baseline.detail, "No history, calibrated");
         // The reverse direction is another course.
-        state.show(track.clone(), "Surkit".into(), None, true);
+        state.show(track.clone(), "kaward".into(), None, true);
         assert_eq!(settle(&mut state).detail, "No history, uncalibrated");
         // A result for a closed or replaced modal is dropped.
-        state.show(track.clone(), "Surkit".into(), None, false);
+        state.show(track.clone(), "kaward".into(), None, false);
         state.close();
         assert!(state.info.is_none() && state.baseline_job.is_none());
         let _ = fs::remove_dir_all(root);

@@ -140,12 +140,18 @@ mod tests {
     use super::*;
     use crate::track_editor::{
         Layer,
-        gr1::tests::{oval, rr_cars},
+        gr1::tests::{converted, rr_cars},
     };
 
     #[test]
     fn optimizing_stops_without_gains_and_changes_only_the_racing_route() {
-        let document: Document = oval().0.into();
+        // Start from a drivable corridor so both cars set a baseline lap.
+        let (mut course, line, pit) = converted("DerryringOvl");
+        let survey = ai_line::Survey::new(&course, &line, &pit).unwrap();
+        let corridor = survey.corridor(&Default::default());
+        let nodes = ai_line::nodes(&corridor, Layer::Racing.limit());
+        ai_line::write(&mut course, Layer::Racing, &nodes).unwrap();
+        let document: Document = course.into();
         let cars = rr_cars().1[..2].to_vec();
         let progress = Mutex::new(Progress::default());
         let outcome = optimize(&document, &cars, 4, &Control::default(), &progress).unwrap();
@@ -177,7 +183,7 @@ mod tests {
 
     #[test]
     fn stopping_keeps_the_best_corridor_so_far() {
-        let document: Document = oval().0.into();
+        let document: Document = converted("kaward").0.into();
         let cars = rr_cars().1[..1].to_vec();
         let control = Control::default();
         control.cancel();
@@ -198,7 +204,8 @@ mod tests {
         assert!(outcome.stopped);
         assert!(outcome.progress.iterations >= 4);
         assert_eq!(outcome.document.is_some(), outcome.progress.best.is_some());
-        let bytes = std::fs::read(concat!(env!("GAME_ROOT"), "/fixtures/oval.trk")).unwrap();
+        let bytes =
+            std::fs::read(concat!(env!("GAME_ROOT"), "/assets/tracks/RR/kaward.trk")).unwrap();
         let gr1 = Document::decode_trk(&bytes).unwrap();
         assert!(optimize(&gr1, &cars, 4, &Control::default(), &progress).is_err());
     }

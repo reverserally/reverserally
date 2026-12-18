@@ -829,7 +829,8 @@ mod tests {
     #[test]
     fn stalled_pitting_gr1_ai_recovers_into_the_pit_lane_and_completes_the_stop() {
         use crate::physics::{step, world::Participant};
-        let track = Track::decode(include_bytes!("../../../../fixtures/oval.trk")).unwrap();
+        let track =
+            Track::decode(include_bytes!("../../../../assets/tracks/RR/kaward.trk")).unwrap();
         let car = crate::assets::car::decode_pack(include_bytes!(
             "../../../../assets/cars/RR/ReverseRally.car"
         ))
@@ -846,10 +847,10 @@ mod tests {
         };
         let mut world =
             World::construct(&track, &roster, 17, settings, 0, Some(10), false).unwrap();
-        // Cover the whole exit bend so the limiter can be tested independently of the line taken.
-        world.limiters[1] = [110., 0., 0., 1., 100.];
-        assert!(world.ai_pit.len() > 4 && !world.pits.is_empty() && !world.limiters.is_empty());
-        let cursor = world.ai_pit.len() / 2;
+        // Kaward has no speed limiters. Span the entry straight and the exit
+        // after the pit boxes, then stall between the entry and the first box.
+        world.limiters = vec![[0., 62., 1., 0., 35.], [68., 0., 0., 1., 28.]].into();
+        let cursor = 8;
         for route in [1, 3] {
             let mut w = world.clone();
             // Stuck beside the pit line with the cursor midway along it.
@@ -875,6 +876,7 @@ mod tests {
             let mut driven = car.clone();
             sweep_limiters(&mut driven, &w.limiters, &w.ai_pit[..cursor]);
             let limited = driven.state.raw[0xd8];
+            assert_eq!(limited, 1, "the route crosses the entry limiter");
             assert_eq!(car.state.raw[0xd8], limited);
             let mut served = false;
             for _ in 0..6000 {

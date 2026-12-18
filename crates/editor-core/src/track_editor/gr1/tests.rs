@@ -2,17 +2,21 @@ use super::*;
 use std::path::Path;
 
 fn source() -> Track {
-    Track::decode(&std::fs::read(Path::new(env!("GAME_ROOT")).join("fixtures/oval.trk")).unwrap())
-        .unwrap()
+    Track::decode(
+        &std::fs::read(Path::new(env!("GAME_ROOT")).join("assets/tracks/RR/kaward.trk")).unwrap(),
+    )
+    .unwrap()
 }
 
-/// Oval converted with road-edge corridors, and its GR1 AI and pit lines.
-pub(in crate::track_editor) fn oval() -> (Gr2, Vec<[f32; 2]>, Vec<[f32; 2]>) {
-    let bytes = std::fs::read(Path::new(env!("GAME_ROOT")).join("fixtures/oval.trk")).unwrap();
-    let document = import(&bytes, "Oval", &[], &Control::default())
+/// Convert a bundled course with road-edge corridors and retain its GR1 routes.
+pub(in crate::track_editor) fn converted(name: &str) -> (Gr2, Vec<[f32; 2]>, Vec<[f32; 2]>) {
+    let bytes =
+        std::fs::read(Path::new(env!("GAME_ROOT")).join(format!("assets/tracks/RR/{name}.trk")))
+            .unwrap();
+    let document = import(&bytes, name, &[], &Control::default())
         .unwrap()
         .document;
-    let [line, pit] = routes(&source());
+    let [line, pit] = routes(&Track::decode(&bytes).unwrap());
     (document, line, pit)
 }
 

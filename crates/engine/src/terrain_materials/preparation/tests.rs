@@ -111,7 +111,7 @@ fn child_process_failure_returns_an_error_and_retains_diagnostics() {
 fn collection_cache_hits_need_no_tools_or_work() {
     let scratch = Scratch::new();
     let root = Path::new(env!("GAME_ROOT")).join("assets");
-    let track = root.join("../fixtures/oval.trk");
+    let track = root.join("tracks/RR/kaward.trk");
     let land = Track::decode(&fs::read(&track).unwrap()).unwrap().land;
     fs::write(
         scratch.0.join(filename(&land)),
@@ -168,7 +168,7 @@ fn publication_checks_all_sources_and_cancellation_before_any_cache_write() {
 fn concurrent_publication_accepts_only_an_independently_validated_cache() {
     let scratch = Scratch::new();
     let root = Path::new(env!("GAME_ROOT")).join("assets");
-    let source = root.join("../fixtures/oval.trk");
+    let source = root.join("tracks/RR/kaward.trk");
     let raw = fs::read(&source).unwrap();
     let land = Track::decode(&raw).unwrap().land;
     let name = filename(&land);

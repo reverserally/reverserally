@@ -72,8 +72,9 @@ fn slipstream_is_captured_restored_and_disabled_for_time_trials() {
     for mode in ["hotlap", "qualifying"] {
         let mut enabled = options.clone();
         if mode == "qualifying" {
-            enabled["track"] =
-                json!(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures/oval.trk"));
+            enabled["track"] = json!(
+                PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets/tracks/RR/kaward.trk")
+            );
         }
         enabled[mode] = if mode == "qualifying" {
             json!({"distance":"laps", "length":1})
@@ -8366,7 +8367,7 @@ fn ten_car_wave_waits_without_physics_then_resumes_and_replays_exactly() {
     assert_eq!(persistence::capture(&s.world), initial);
 }
 
-/// A Surkit start with the real car pack and Auto wave time; the first
+/// A Kaward start with the real car pack and Auto wave time; the first
 /// `humans` grid slots are human.
 fn auto_wave_session(f: &Fixture, humans: usize, count: usize) -> Session {
     let assets = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
@@ -8394,7 +8395,7 @@ fn auto_wave_session(f: &Fixture, humans: usize, count: usize) -> Session {
     )
     .unwrap();
     Session::new(
-        &json!({"roster":f.0.join("roster.json"),"track":assets.join("../fixtures/oval.trk"),
+        &json!({"roster":f.0.join("roster.json"),"track":assets.join("tracks/RR/kaward.trk"),
             "palette":assets.join("palettes/RR/ReverseRally.pal"),"no_scenery":true,
             "settings_file":f.0.join("settings.json")}),
         &f.0,

@@ -536,7 +536,8 @@ mod tests {
         let (_, _, driver) = fixture();
         let root = std::path::Path::new(env!("GAME_ROOT"));
         let document =
-            Document::decode_trk(&std::fs::read(root.join("fixtures/oval.trk")).unwrap()).unwrap();
+            Document::decode_trk(&std::fs::read(root.join("assets/tracks/RR/kaward.trk")).unwrap())
+                .unwrap();
         let track = Track::decode(&document.encode().unwrap()).unwrap();
         let car = Running::new(&track, &document, &driver, Reset::Start).unwrap();
         assert!(car.world.gr2_ai.is_none(), "GR1 tracks use the GR1 driver");

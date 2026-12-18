@@ -321,7 +321,7 @@ mod tests {
         ))
         .unwrap();
         for bytes in [
-            include_bytes!("../../../../fixtures/oval.trk").as_slice(),
+            include_bytes!("../../../../assets/tracks/RR/DerryringOvl.trk").as_slice(),
             include_bytes!("../../../../assets/tracks/RR/Sokol.track").as_slice(),
         ] {
             let track = Track::decode(bytes).unwrap();

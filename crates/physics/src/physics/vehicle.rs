@@ -646,7 +646,7 @@ mod tests {
                 w.scenery_penalty_ticks[0] = if w.hotlap { 199 } else { 0 };
                 if mode == "rolling" {
                     let track = crate::assets::track::Track::decode(include_bytes!(
-                        "../../../../fixtures/oval.trk"
+                        "../../../../assets/tracks/RR/kaward.trk"
                     ))
                     .unwrap();
                     assert!(
@@ -764,7 +764,8 @@ mod tests {
     fn cars_rest_on_their_collision_box_less_the_rest_sink() {
         use crate::assets::{car, track::Track};
         use crate::physics::{records::ObjectRecord, step, world::Participant};
-        let mut track = Track::decode(include_bytes!("../../../../fixtures/oval.trk")).unwrap();
+        let mut track =
+            Track::decode(include_bytes!("../../../../assets/tracks/RR/kaward.trk")).unwrap();
         track.heights.fill(0);
         track.land.fill(1);
         track.water = 0;

@@ -869,11 +869,11 @@ mod tests {
         }
     }
 
-    use super::super::tests::oval;
+    use super::super::tests::converted;
 
     #[test]
     fn converted_corridor_stays_on_the_course_and_fits_the_route_limit() {
-        let (mut document, line, pit) = oval();
+        let (mut document, line, pit) = converted("kaward");
         let survey = Survey::new(&document, &line, &pit).unwrap();
         let dense = survey.corridor(&Params::default());
         let on_course = dense
@@ -903,7 +903,7 @@ mod tests {
 
     #[test]
     fn pit_corridor_keeps_its_ends_and_width_and_writes_an_open_route() {
-        let (mut document, line, pit) = oval();
+        let (mut document, line, pit) = converted("kaward");
         let survey = Survey::new(&document, &line, &pit).unwrap();
         let dense = survey.pit_corridor(&[[1.2, 2.4]]).unwrap();
         assert!(!dense.closed);

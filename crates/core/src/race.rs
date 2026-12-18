@@ -4113,10 +4113,10 @@ mod tests {
         );
     }
 
-    /// The oval, and its AI line as world-space movements from just after
+    /// Kaward and its AI line as world-space movements from just after
     /// a finish crossing round to that crossing.
-    fn oval(penalise: bool) -> (Race, Vec<[Point; 2]>) {
-        let path = concat!(env!("GAME_ROOT"), "/fixtures/oval.trk");
+    fn kaward(penalise: bool) -> (Race, Vec<[Point; 2]>) {
+        let path = concat!(env!("GAME_ROOT"), "/assets/tracks/RR/kaward.trk");
         let track =
             reverserally_engine::assets::track::Track::decode(&std::fs::read(path).unwrap())
                 .unwrap();
@@ -4127,9 +4127,16 @@ mod tests {
             .iter()
             .map(|&[x, z]| [f64::from(x) * scale, f64::from(z) * scale])
             .collect();
-        let mut steps: Vec<[Point; 2]> = (0..line.len())
-            .map(|k| [line[k], line[(k + 1) % line.len()]])
-            .collect();
+        // The finish and first checkpoint share one AI segment. Sample it
+        // in shorter movements so the lap can start between the two gates.
+        let mut steps = Vec::new();
+        for (a, b) in line.iter().zip(line.iter().cycle().skip(1)) {
+            let at = |i: usize| {
+                let t = i as f64 / 8.;
+                [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+            };
+            steps.extend((0..8).map(|i| [at(i), at(i + 1)]));
+        }
         let mut r = Race::new(&view, 3, line[0], 0).unwrap();
         let finish = r.gates.last().unwrap().clone();
         let crossing = steps
@@ -4145,9 +4152,9 @@ mod tests {
     }
 
     #[test]
-    fn an_ordinary_oval_lap_misses_no_checkpoint() {
+    fn an_ordinary_kaward_lap_misses_no_checkpoint() {
         for penalise in [false, true] {
-            let (mut r, steps) = oval(penalise);
+            let (mut r, steps) = kaward(penalise);
             let mut tick = 0;
             for [before, after] in steps.iter().cycle().take(steps.len() * 3) {
                 tick += 1;
@@ -4161,9 +4168,9 @@ mod tests {
     }
 
     #[test]
-    fn skipping_an_oval_checkpoint_still_reveals_the_miss() {
+    fn skipping_a_kaward_checkpoint_still_reveals_the_miss() {
         for penalise in [false, true] {
-            let (mut r, steps) = oval(penalise);
+            let (mut r, steps) = kaward(penalise);
             let [first, second, third] = [0, 1, 2].map(|gate| {
                 let gate = r.gates[gate].clone();
                 steps

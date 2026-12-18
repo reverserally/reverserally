@@ -556,7 +556,7 @@ fn portable_package_ships_fresh_defaults_and_checksums() {
     .unwrap();
     fs::create_dir_all(source.join("tracks/extra/empty")).unwrap();
     fs::copy(
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/oval.trk"),
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/tracks/RR/kaward.trk"),
         source.join("tracks/extra/new.trk"),
     )
     .unwrap();
@@ -679,7 +679,7 @@ fn release_package_includes_default_assets_and_only_selected_support() {
     }
     let tracked = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
     let assets = dir.0.join("distribution source");
-    for folder in ["cars", "palettes", "tracks/RR", "sounds/RR"] {
+    for folder in ["cars", "palettes", "tracks/RR", "sounds/RR", "terrain"] {
         reverserally_game::assets::defaults::copy_missing(
             &tracked.join(folder),
             &assets.join(folder),
@@ -688,6 +688,7 @@ fn release_package_includes_default_assets_and_only_selected_support() {
     }
     // A synthesis script left beside the samples must not ship.
     fs::write(assets.join("sounds/RR/build-sound-pack.mjs"), b"// script").unwrap();
+    fs::write(assets.join("terrain/stale.rejected"), b"bad cache").unwrap();
     fs::copy(
         assets.join("cars/RR/ReverseRally.car"),
         assets.join("cars/RR/Extra.CAR"),
@@ -800,7 +801,7 @@ fn release_package_includes_default_assets_and_only_selected_support() {
             &out.join("assets/sounds/RR")
         ));
         assert_eq!(out.join("assets/terrain-tools").is_dir(), include_tools);
-        assert!(!out.join("assets/terrain").exists());
+        assert!(!out.join("assets/terrain/stale.rejected").exists());
         assert_eq!(fs::read_dir(out.join("replays")).unwrap().count(), 0);
         let manifest: serde_json::Value =
             serde_json::from_slice(&fs::read(out.join("package.json")).unwrap()).unwrap();
@@ -818,6 +819,7 @@ fn release_package_includes_default_assets_and_only_selected_support() {
         for (folder, extensions) in [
             ("cars/RR", ["car"].as_slice()),
             ("palettes/RR", ["pal", "gpl"].as_slice()),
+            ("terrain", ["rrmat"].as_slice()),
         ] {
             for entry in fs::read_dir(assets.join(folder)).unwrap() {
                 let entry = entry.unwrap();
@@ -851,7 +853,11 @@ fn release_package_includes_default_assets_and_only_selected_support() {
         }
         let packaged: std::collections::BTreeSet<_> = files
             .keys()
-            .filter(|path| path.starts_with("assets/cars/") || path.starts_with("assets/palettes/"))
+            .filter(|path| {
+                path.starts_with("assets/cars/")
+                    || path.starts_with("assets/palettes/")
+                    || path.starts_with("assets/terrain/")
+            })
             .cloned()
             .collect();
         assert_eq!(packaged, shipped);
@@ -884,6 +890,7 @@ fn release_package_includes_default_assets_and_only_selected_support() {
                 relative.starts_with("cars/RR/")
                     || relative.starts_with("palettes/RR/")
                     || relative.starts_with("tracks/RR/")
+                    || relative.starts_with("terrain/") && relative.ends_with(".rrmat")
                     || relative.starts_with("sounds/RR/")
                     || relative == "sounds/README.md"
                     || include_tools && relative.starts_with("terrain-tools/"),

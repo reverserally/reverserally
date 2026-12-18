@@ -78,9 +78,10 @@ mod stand_tests {
             assert_eq!(person[2].color, crate::gr2_objects::Paint::Grey.rgb());
         }
         // Direct GR1 stands retain their populated native recipe for one car.
-        let track =
-            crate::assets::track::Track::decode(include_bytes!("../../../fixtures/oval.trk"))
-                .unwrap();
+        let track = crate::assets::track::Track::decode(include_bytes!(
+            "../../../assets/tracks/RR/kaward.trk"
+        ))
+        .unwrap();
         let palette = Palette::load(
             Some(
                 assets
@@ -95,7 +96,7 @@ mod stand_tests {
             .map(|cars| {
                 visual::track(
                     &track,
-                    Path::new("Surkit.trk"),
+                    Path::new("kaward.trk"),
                     &palette,
                     false,
                     visual::TrackUse::Race { cars },

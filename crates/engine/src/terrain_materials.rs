@@ -445,6 +445,28 @@ fn test_materials(land: &[u8]) -> Prepared {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bundled_gr1_tracks_have_matching_portable_materials() {
+        let assets = Path::new(env!("GAME_ROOT")).join("assets");
+        let files = crate::assets::distribution::distribution_files(&assets).unwrap();
+        let mut expected = std::collections::BTreeSet::new();
+        for path in &files {
+            if path.to_ascii_lowercase().ends_with(".trk") {
+                let track = Track::decode(&fs::read(assets.join(path)).unwrap()).unwrap();
+                if expected.insert(format!("terrain/{}", filename(&track.land))) {
+                    load(&assets.join("terrain"), &track.land)
+                        .unwrap_or_else(|error| panic!("{path}: {error:#}"));
+                }
+            }
+        }
+        let shipped: std::collections::BTreeSet<_> = files
+            .into_iter()
+            .filter(|p| p.starts_with("terrain/"))
+            .collect();
+        assert_eq!(expected, shipped);
+    }
+
     #[test]
     fn cancellation_never_starts_inference_or_creates_work() {
         let control = Control::default();
@@ -498,7 +520,7 @@ mod tests {
         // A corrupt local override must not hide a valid bundled asset.
         let scratch = std::env::temp_dir().join(crate::profiles::new_id());
         fs::create_dir(&scratch).unwrap();
-        let source = Track::decode(&fs::read(root.join("../fixtures/oval.trk")).unwrap()).unwrap();
+        let source = Track::decode(&fs::read(root.join("tracks/RR/kaward.trk")).unwrap()).unwrap();
         let bad = scratch.join(filename(&source.land));
         fs::write(&bad, b"corrupted").unwrap();
         let good = scratch.join("good");
@@ -515,7 +537,7 @@ mod tests {
     #[test]
     fn native_cache_recipes_are_portable_distinct_and_bind_runner_provenance() {
         let root = Path::new(env!("GAME_ROOT")).join("assets");
-        let track = Track::decode(&fs::read(root.join("../fixtures/oval.trk")).unwrap()).unwrap();
+        let track = Track::decode(&fs::read(root.join("tracks/RR/kaward.trk")).unwrap()).unwrap();
         let mut prepared = test_materials(&track.land);
         let scratch = std::env::temp_dir().join(crate::profiles::new_id());
         fs::create_dir(&scratch).unwrap();

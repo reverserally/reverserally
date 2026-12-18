@@ -5,15 +5,14 @@ use std::path::Path;
 fn root() -> &'static Path {
     Path::new(env!("GAME_ROOT"))
 }
-fn with_record() -> Vec<u8> {
-    let (mut bytes, _) = oval();
-    let start = bytes.len() - TRAILER_BYTES;
-    bytes[start..start + 2].copy_from_slice(&1234u16.to_le_bytes());
-    bytes[start + 14..start + 20].copy_from_slice(b"Driver");
+fn without_records() -> Vec<u8> {
+    let (mut bytes, _) = kaward();
+    bytes.truncate(Track::decode(&bytes).unwrap().main_end);
+    bytes.extend(clean_trailer());
     bytes
 }
-fn oval() -> (Vec<u8>, Trk) {
-    let bytes = std::fs::read(root().join("fixtures/oval.trk")).unwrap();
+fn kaward() -> (Vec<u8>, Trk) {
+    let bytes = std::fs::read(root().join("assets/tracks/RR/kaward.trk")).unwrap();
     let document = Trk::decode(&bytes).unwrap();
     (bytes, document)
 }
@@ -32,8 +31,9 @@ fn first_scenery(document: &Trk) -> usize {
 }
 
 #[test]
-fn unchanged_oval_preserves_main_data_and_empty_records() {
-    let (bytes, mut document) = oval();
+fn unchanged_kaward_preserves_main_data_and_empty_records() {
+    let bytes = without_records();
+    let mut document = Trk::decode(&bytes).unwrap();
     let track = Track::decode(&bytes).unwrap();
     assert_eq!(track.version, 0x120);
     assert_eq!(document.main_data().unwrap(), bytes[..track.main_end]);
@@ -51,8 +51,7 @@ fn unchanged_oval_preserves_main_data_and_empty_records() {
 
 #[test]
 fn an_edit_writes_1_20_and_drops_the_stored_records() {
-    let bytes = with_record();
-    let mut document = Trk::decode(&bytes).unwrap();
+    let (bytes, mut document) = kaward();
     let source = Track::decode(&bytes).unwrap();
     assert!(
         source.records().slots.iter().any(Option::is_some),
@@ -92,9 +91,8 @@ fn an_edit_writes_1_20_and_drops_the_stored_records() {
 
 #[test]
 fn text_and_camera_edits_keep_the_stored_records() {
-    let bytes = with_record();
+    let (bytes, mut document) = kaward();
     let source = Track::decode(&bytes).unwrap();
-    let mut document = Trk::decode(&bytes).unwrap();
     document.set_author("Someone else").unwrap();
     let mut properties = document.properties();
     properties.rotation += 10;
@@ -167,7 +165,7 @@ fn older_versions_save_their_course_as_1_20() {
 
 #[test]
 fn headings_and_positions_round_trip_every_stored_raw_value() {
-    let (_, document) = oval();
+    let (_, document) = kaward();
     let c = &document.content;
     let poses = c
         .starts
@@ -189,7 +187,7 @@ fn headings_and_positions_round_trip_every_stored_raw_value() {
 
 #[test]
 fn editing_one_field_keeps_the_others_raw_values() {
-    let (_, mut document) = oval();
+    let (_, mut document) = kaward();
     let index = first_scenery(&document);
     let before = document.content.objects[index];
     let mut record = document.record(Layer::Objects, index);
@@ -216,7 +214,7 @@ fn editing_one_field_keeps_the_others_raw_values() {
 
 #[test]
 fn gates_move_rigidly_and_rebuild_from_heading_and_width() {
-    let (_, mut document) = oval();
+    let (_, mut document) = kaward();
     let before = document.content.checkpoints[0];
     let mut gate = document.record(Layer::Checkpoints, 0);
     let step = document.size() / 1024.;
@@ -256,7 +254,7 @@ fn gates_move_rigidly_and_rebuild_from_heading_and_width() {
 
 #[test]
 fn objects_are_gr1_kinds_and_at_most_six_pit_crews() {
-    let (_, mut document) = oval();
+    let (_, mut document) = kaward();
     let place = |document: &mut Trk, kind| {
         let index = document.count(Layer::Objects);
         document.put_record(
@@ -307,7 +305,7 @@ fn objects_are_gr1_kinds_and_at_most_six_pit_crews() {
 
 #[test]
 fn starts_stay_six_and_line_nodes_are_points() {
-    let (_, mut document) = oval();
+    let (_, mut document) = kaward();
     assert_eq!(document.count(Layer::Starts), 6);
     assert!(document.delete_record(Layer::Starts, 0).is_err());
     let start = document.record(Layer::Starts, 0);
@@ -328,7 +326,7 @@ fn starts_stay_six_and_line_nodes_are_points() {
 
 #[test]
 fn lap_length_follows_the_ai_line_and_size() {
-    let (bytes, mut document) = oval();
+    let (bytes, mut document) = kaward();
     let cached = Track::decode(&bytes).unwrap().ai_track_length();
     document.set_author("Someone else").unwrap();
     let track = Track::decode(&document.encode().unwrap()).unwrap();
@@ -352,7 +350,7 @@ fn lap_length_follows_the_ai_line_and_size() {
 
 #[test]
 fn text_is_cp1252_within_the_stored_fields() {
-    let (_, mut document) = oval();
+    let (_, mut document) = kaward();
     document.set_author("Ärjä Öljy").unwrap();
     assert_eq!(document.author(), "Ärjä Öljy");
     assert!(document.set_author(&"x".repeat(30)).is_err());
@@ -368,7 +366,7 @@ fn text_is_cp1252_within_the_stored_fields() {
 
 #[test]
 fn terrain_edits_stay_whole_bytes_and_paintable_ids() {
-    let (_, mut document) = oval();
+    let (_, mut document) = kaward();
     let size = document.size();
     let middle = [size * 0.5, size * 0.5];
     // Reserved IDs stay where the file has them, never painted.
@@ -407,7 +405,7 @@ fn terrain_edits_stay_whole_bytes_and_paintable_ids() {
 
 #[test]
 fn preview_places_gr1_scenery_from_the_objects_layer() {
-    let (_, document) = oval();
+    let (_, document) = kaward();
     let palette = crate::assets::visual::Palette::load(
         root().join("assets/palettes/RR/ReverseRally.pal").to_str(),
         &[],
@@ -439,7 +437,7 @@ fn preview_places_gr1_scenery_from_the_objects_layer() {
 
 #[test]
 fn documents_save_gr1_tracks_as_trk_files() {
-    let (bytes, document) = oval();
+    let (bytes, document) = kaward();
     let document = Document::from(document);
     assert!(document.is_gr1());
     assert_eq!(document.extension(), "trk");

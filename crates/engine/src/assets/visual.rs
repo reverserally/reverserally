@@ -1336,7 +1336,8 @@ mod payload_tests {
 
     #[test]
     fn stored_views_keep_their_payload_as_bytes_and_reject_views_without_it() {
-        let track = Track::decode(include_bytes!("../../../../fixtures/oval.trk")).unwrap();
+        let track =
+            Track::decode(include_bytes!("../../../../assets/tracks/RR/kaward.trk")).unwrap();
         let palette = Palette::load(
             Some(concat!(
                 env!("GAME_ROOT"),
@@ -1347,7 +1348,7 @@ mod payload_tests {
         .unwrap();
         let (view, mut payload) = track_parts(
             &track,
-            Path::new("Surkit.trk"),
+            Path::new("kaward.trk"),
             &palette,
             false,
             TrackUse::Preview,

@@ -533,7 +533,7 @@ mod tests {
     fn fixture(track: bool, reversed: bool) -> (Asset, PathBuf, Vec<u8>) {
         fixture_at(
             if track {
-                "fixtures/oval.trk"
+                "assets/tracks/RR/kaward.trk"
             } else {
                 "assets/cars/RR/Aeon Cars.car"
             },

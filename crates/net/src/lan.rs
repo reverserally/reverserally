@@ -587,7 +587,7 @@ mod tests {
     #[test]
     fn asset_admission_ignores_records_and_unselected_pack_entries() {
         let root = std::path::Path::new(env!("GAME_ROOT"));
-        let mut bytes = std::fs::read(root.join("fixtures/oval.trk")).unwrap();
+        let mut bytes = std::fs::read(root.join("assets/tracks/RR/kaward.trk")).unwrap();
         let track = crate::assets::track::Track::decode(&bytes).unwrap();
         let mut expected = Asset {
             kind: "tracks".into(),

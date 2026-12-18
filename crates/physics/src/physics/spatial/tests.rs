@@ -14,7 +14,8 @@ use std::path::Path;
 thread_local! { pub(super) static CLEARANCE_CHECKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
 fn source() -> (Track, car::Car) {
     let root = Path::new(env!("GAME_ROOT"));
-    let track = Track::decode(&std::fs::read(root.join("fixtures/oval.trk")).unwrap()).unwrap();
+    let track =
+        Track::decode(&std::fs::read(root.join("assets/tracks/RR/kaward.trk")).unwrap()).unwrap();
     let car =
         car::decode_pack(&std::fs::read(root.join("assets/cars/RR/ReverseRally.car")).unwrap())
             .unwrap()
