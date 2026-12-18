@@ -60,6 +60,7 @@ impl State {
     }
 }
 
+/// Encoded throttle, brake, left and right. See [crate::physics::controls].
 pub type Controls = [u8; 4];
 pub const MAX_PLAYERS: usize = crate::physics::world::MAX_DRIVERS;
 pub type InputFrame = [Controls; MAX_PLAYERS];

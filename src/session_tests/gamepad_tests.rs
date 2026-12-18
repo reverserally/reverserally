@@ -102,6 +102,31 @@ fn gamepad_live_driving_pause_taps_and_scripts_preserve_complete_world_and_repla
     crate::render::check_drive_after(&mut world, Duration::from_millis(20));
     oracle.step(&[throttle, neutral], None).unwrap();
     check(&world, &oracle);
+    // Real raw axis events and both triggers must reach every fixed tick
+    // and survive full replay regeneration with exactly the same world.
+    return_pads(&mut app, &mut world);
+    controller_button(&mut app, entity, GamepadButton::RightTrigger2, 0.75);
+    controller_button(&mut app, entity, GamepadButton::LeftTrigger2, 0.25);
+    app.world_mut()
+        .write_message(RawGamepadEvent::Axis(RawGamepadAxisChangedEvent::new(
+            entity,
+            GamepadAxis::LeftStickX,
+            -0.375,
+        )));
+    app.update();
+    transfer_pads(&mut app, &mut world);
+    let mut analog = neutral;
+    analog[0] = [75, 25, 37, 0].map(reverserally_game::physics::controls::encode);
+    crate::render::check_drive_after(&mut world, Duration::from_millis(20));
+    oracle.step(&[analog; 2], None).unwrap();
+    check(&world, &oracle);
+    // At 10% deadzone the same 37.5% deflection gives 30% steering.
+    // The headless world and replay consume the final input exactly once.
+    world.resource_mut::<Gamepads>().set_stick_deadzone(10);
+    analog[0] = [75, 25, 30, 0].map(reverserally_game::physics::controls::encode);
+    crate::render::check_drive_after(&mut world, Duration::from_millis(20));
+    oracle.step(&[analog; 2], None).unwrap();
+    check(&world, &oracle);
     // Live throttle cannot replace a script's neutral controls.
     return_pads(&mut app, &mut world);
     controller_button(&mut app, entity, GamepadButton::RightTrigger2, 1.);

@@ -504,6 +504,7 @@ impl Editor {
                 || matches!(
                     pointer,
                     "/game/debug_controls"
+                        | "/stick_deadzone"
                         | "/game/start_finish_line"
                         | "/game/draw_starting_grid"
                         | "/window/mode"

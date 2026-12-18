@@ -1858,7 +1858,7 @@ impl Session {
 
     fn advance_parsed<T>(
         &mut self,
-        parsed: &[Vec<[bool; 4]>],
+        parsed: &[Vec<crate::physics::controls::Drive>],
         context: Option<&transport::RaceContext>,
         recover: &[String],
         recorded: Option<&[Vec<Option<Decision>>]>,

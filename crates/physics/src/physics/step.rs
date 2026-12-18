@@ -1,6 +1,7 @@
 use super::{
     ai_module,
     collision::{self, Response},
+    controls::Drive,
     objects, pair_generated, particles, pit_traffic, pits,
     records::Vehicle,
     vehicle, wheel,
@@ -67,19 +68,19 @@ pub fn limiters(v: &mut Vehicle, lines: &[[f32; 5]]) {
     }
 }
 /// Caller owns transaction boundaries; errors leave this scratch world partial.
-pub fn advance(w: &mut World, keys: &[[bool; 4]]) -> Result<()> {
+pub fn advance(w: &mut World, keys: &[impl Copy + Into<Drive>]) -> Result<()> {
     advance_observed(w, keys, None).map(|_| ())
 }
 pub fn advance_observed(
     w: &mut World,
-    keys: &[[bool; 4]],
+    keys: &[impl Copy + Into<Drive>],
     recorded: Option<&[Option<Decision>]>,
 ) -> Result<Events> {
     super::takeover::advance(w, keys, recorded, true, None)
 }
 
 /// Applied controls and contacts only. Simulation mutations and RNG order are identical.
-pub fn advance_controls(w: &mut World, keys: &[[bool; 4]]) -> Result<Events> {
+pub fn advance_controls(w: &mut World, keys: &[impl Copy + Into<Drive>]) -> Result<Events> {
     super::takeover::advance(w, keys, None, false, None)
 }
 
@@ -89,7 +90,7 @@ pub fn advance_controls(w: &mut World, keys: &[[bool; 4]]) -> Result<Events> {
 /// never do.
 pub fn advance_held(
     w: &mut World,
-    keys: &[[bool; 4]],
+    keys: &[impl Copy + Into<Drive>],
     held: &[Option<(i32, f64)>],
 ) -> Result<Events> {
     super::takeover::advance(w, keys, None, false, Some(held))
@@ -97,7 +98,7 @@ pub fn advance_held(
 
 pub(super) fn advance_native(
     w: &mut World,
-    keys: &[[bool; 4]],
+    keys: &[impl Copy + Into<Drive>],
     recorded: Option<&[Option<Decision>]>,
     evidence: bool,
     held: Option<&[Option<(i32, f64)>]>,
@@ -139,19 +140,18 @@ pub(super) fn advance_native(
     super::skill_trim::advance(w);
     super::skill_catch_up::advance(w);
     super::gr2_ai::track_humans(w);
-    for (i, k) in keys.iter().enumerate() {
-        let neutral = [false; 4];
+    for (i, &k) in keys.iter().enumerate() {
         let k = if w
             .start_grid
             .as_ref()
             .is_some_and(|g| g.rally && g.finished_at[i].is_some())
         {
-            &neutral
+            Drive::default()
         } else {
-            k
+            k.into()
         };
         ensure!(
-            w.skills[i].is_none() || k.iter().all(|&b| !b),
+            w.skills[i].is_none() || k == Drive::default(),
             "External input cannot control AI"
         );
         if w.waiting(i) {
@@ -162,7 +162,7 @@ pub(super) fn advance_native(
             {
                 let release = grid.release_tick(i);
                 if w.tick >= release.saturating_sub(grid.rally_countdown_ticks()) {
-                    w.cars[i].state.raw[1] = if k[0] {
+                    w.cars[i].state.raw[1] = if k.0[0] != 0 {
                         w.cars[i].state.raw[1].wrapping_add(1)
                     } else {
                         0
@@ -185,7 +185,7 @@ pub(super) fn advance_native(
         }
         w.counters.copy_from_slice(&v.state.raw[4..8]);
         let mut decision = None;
-        let output = vehicle::before_world(&mut v, w, *k, |v, w| {
+        let output = vehicle::before_world(&mut v, w, k, |v, w| {
             let before = v.state.raw;
             let cursor = w.rng.cursor;
             let identity = evidence.then(|| crate::assets::sha256(&before));

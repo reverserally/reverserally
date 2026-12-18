@@ -53,6 +53,10 @@ pub fn configure(app: &mut App) {
         .add_systems(First, inject_text)
         .add_systems(
             PreUpdate,
+            sync_stick_deadzone.before(reverserally_visual::gamepad::Collect),
+        )
+        .add_systems(
+            PreUpdate,
             resolve
                 .after(InputSystems)
                 .after(reverserally_visual::gamepad::Collect)
@@ -60,6 +64,15 @@ pub fn configure(app: &mut App) {
                 .after(reverserally_core::window_state::toggle_fullscreen),
         );
 }
+fn sync_stick_deadzone(
+    editor: Option<Res<reverserally_core::options_state::Editor>>,
+    pads: Option<ResMut<Gamepads>>,
+) {
+    if let (Some(editor), Some(mut pads)) = (editor, pads) {
+        pads.set_stick_deadzone(editor.saved.stick_deadzone);
+    }
+}
+
 fn inject_text(world: &mut World) {
     let pending = std::mem::take(&mut world.resource_mut::<Navigation>().injected);
     let Some(window) = world
@@ -711,6 +724,63 @@ mod tests {
         app.update();
         (app, pad)
     }
+    #[test]
+    fn stick_deadzone_rearms_drifting_pad_and_preserves_full_travel_and_triggers() {
+        use reverserally_core::options_state::Editor;
+        use reverserally_engine::physics::controls::encode;
+        let (mut app, pad) = app();
+        let stick =
+            |app: &mut App, value| {
+                app.world_mut().write_message(RawGamepadEvent::Axis(
+                    RawGamepadAxisChangedEvent::new(pad, GamepadAxis::LeftStickX, value),
+                ));
+                app.update();
+            };
+        let read = |app: &App| {
+            let pads = app.world().resource::<Gamepads>();
+            ["Pad1:LeftStickX-", "Pad1:LeftStickX+", "Pad1:RightTrigger2"]
+                .map(|name| pads.driving_now(name))
+        };
+        app.world_mut()
+            .resource_mut::<Editor>()
+            .draft
+            .stick_deadzone = 10;
+        button(&mut app, pad, GamepadButton::RightTrigger2, 0.05);
+        stick(&mut app, -0.08);
+        assert_eq!(read(&app), [8, 0, 5].map(encode));
+        // The saved change must take effect even if the pad stays still.
+        app.world_mut()
+            .resource_mut::<Editor>()
+            .saved
+            .stick_deadzone = 10;
+        app.update();
+        assert_eq!(read(&app), [0, 0, 5].map(encode));
+        for (value, left, right) in [
+            (0.1, 0, 0),
+            (-0.55, 50, 0),
+            (0.55, 0, 50),
+            (-1., 100, 0),
+            (1., 0, 100),
+        ] {
+            stick(&mut app, value);
+            assert_eq!(read(&app), [left, right, 5].map(encode));
+        }
+        app.world_mut()
+            .query::<&mut Window>()
+            .single_mut(app.world_mut())
+            .unwrap()
+            .focused = false;
+        stick(&mut app, -0.3);
+        app.world_mut()
+            .query::<&mut Window>()
+            .single_mut(app.world_mut())
+            .unwrap()
+            .focused = true;
+        stick(&mut app, -0.08);
+        stick(&mut app, -0.55);
+        assert_eq!(read(&app)[0], encode(50));
+    }
+
     fn button(app: &mut App, pad: Entity, button: GamepadButton, value: f32) {
         app.world_mut()
             .write_message(RawGamepadEvent::Button(RawGamepadButtonChangedEvent::new(

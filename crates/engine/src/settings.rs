@@ -1152,6 +1152,7 @@ mod player_row_tests {
         game.insert("blue_flags".into(), json!(false));
         expected["graphics"]["boundary_wall"] = json!(true);
         expected["graphics"]["skybox"] = json!("classic");
+        expected["stick_deadzone"] = json!(0);
         expected["sound"]["ambience_volume"] = json!(70);
         expected["sound"]["passby_volume"] = json!(100);
         expected["consumables"]["terminal_damage"] = json!(false);
@@ -1195,6 +1196,7 @@ mod player_row_tests {
         expected["consumables"]["terminal_damage"] = json!(false);
         expected["graphics"]["car_shadow_mode"] = json!("full");
         expected["graphics"]["skybox"] = json!("classic");
+        expected["stick_deadzone"] = json!(0);
         expected["graphics"]["looks"] = json!(super::VisualEffects::default());
         expected["graphics"]["scene_resolution"] = json!(0);
         expected["game"]["extended_grid_wave_time"] = json!("auto");
@@ -1577,6 +1579,8 @@ pub struct GameSettings {
     pub log_to_file: bool,
     /// Desktop packages check their update feed when the menu opens.
     pub check_for_updates: bool,
+    /// Percent of each stick half-axis ignored for local driving controls.
+    pub stick_deadzone: u8,
     pub keybinds: crate::keybinds::Keybinds,
     pub window: Window,
     pub graphics: Graphics,
@@ -1596,6 +1600,7 @@ impl Default for GameSettings {
             schema_version: FORMAT.stamp(),
             log_to_file: true,
             check_for_updates: true,
+            stick_deadzone: 0,
             keybinds: crate::keybinds::Keybinds::default(),
             window: Window::default(),
             graphics: Graphics::default(),
@@ -1614,6 +1619,10 @@ impl Default for GameSettings {
 impl GameSettings {
     pub fn validate(&self) -> Result<()> {
         self.keybinds.validate().context("keybinds")?;
+        ensure!(
+            self.stick_deadzone <= MAX_STICK_DEADZONE,
+            "stick_deadzone must be 0 to {MAX_STICK_DEADZONE} percent"
+        );
         ensure!(
             self.game.ai_dynamic_baseline <= 200,
             "game.ai_dynamic_baseline = {}: AI dynamic baseline must be 0..200",
@@ -1794,6 +1803,10 @@ pub const FORMAT: crate::data_migration::Format = crate::data_migration::Format 
         (crate::release::Release::new(0, 6, 3), upgrade_0_6_3),
         (crate::release::Release::new(0, 6, 4), upgrade_0_6_4),
         (crate::release::Release::new(0, 6, 5), upgrade_0_6_5),
+        (crate::release::Release::new(1, 0, 1), |document| {
+            document.entry("stick_deadzone").or_insert(0.into());
+            Ok(())
+        }),
     ],
 };
 
@@ -1804,6 +1817,19 @@ pub const SCENE_RESOLUTIONS: [u32; 7] = [0, 480, 540, 720, 900, 1080, 1440];
 /// The 3D resolution Android chose before it was a setting: 720 lines hold
 /// 60 FPS on high-DPI phone GPUs.
 pub const ANDROID_SCENE_RESOLUTION: u32 = 720;
+
+pub const MAX_STICK_DEADZONE: u8 = 50;
+
+#[test]
+fn stick_deadzone_accepts_up_to_half_travel() {
+    let mut settings = GameSettings {
+        stick_deadzone: MAX_STICK_DEADZONE,
+        ..GameSettings::default()
+    };
+    settings.validate().unwrap();
+    settings.stick_deadzone += 1;
+    assert!(settings.validate().is_err());
+}
 
 fn upgrade_0_6_5(document: &mut serde_json::Map<String, Value>) -> Result<()> {
     document

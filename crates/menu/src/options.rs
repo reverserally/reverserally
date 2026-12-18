@@ -51,6 +51,7 @@ pub trait EditorUi {
     fn value(&self, field: Field) -> Value;
     fn commit(&mut self, field: Field, value: Value) -> Result<()>;
     fn adjust(&mut self, delta: i32);
+    fn adjust_field(&mut self, field: Field, delta: i32);
     fn begin_edit(&mut self);
     fn begin_text_edit(&mut self, field: Field);
     fn save_edit(&mut self);
@@ -252,7 +253,9 @@ impl EditorUi for Editor {
         Ok(())
     }
     fn adjust(&mut self, delta: i32) {
-        let field = self.field();
+        self.adjust_field(self.field(), delta);
+    }
+    fn adjust_field(&mut self, field: Field, delta: i32) {
         let old = self.value(field);
         let next = match field.kind {
             Kind::Boolean => json!(!old.as_bool().unwrap()),
@@ -469,6 +472,7 @@ pub enum Action {
     KeybindGroup(&'static str),
     DrivingDriver(i32),
     DrivingBinding(usize),
+    StickDeadzone(i32),
     CreateProfile,
     KeybindProfile(i32),
     KeybindDefaults,
@@ -1054,6 +1058,7 @@ fn buttons(
             Action::KeybindGroup(group) => keybinds::select_group(&mut editor, group),
             Action::DrivingDriver(delta) => profiles.switch_driver(&mut editor, delta),
             Action::DrivingBinding(row) => profiles.begin(&mut editor, row),
+            Action::StickDeadzone(delta) => editor.adjust_field(STICK_DEADZONE, delta),
             Action::CreateProfile => profiles.create_profile(&mut editor),
             Action::KeybindDefaults => editor.confirm_keybind_defaults = Some(false),
             Action::ConfirmKeybindDefaults(_) => {}
@@ -3000,10 +3005,18 @@ mod tests {
         assert!(menu.modals.profile_editor.is_none());
         assert_eq!(menu.roster, [0]);
         tap(&mut app, Key::ArrowUp);
+        assert_eq!(app.world().resource::<Editor>().driving.row, 5);
+        tap(&mut app, Key::ArrowRight);
+        let editor = app.world().resource::<Editor>();
+        assert_eq!(editor.draft.stick_deadzone, 1);
+        assert!(editor.pending.contains("/stick_deadzone"));
+        assert_eq!(editor.keybind_focus, KeybindFocus::Driving);
+        tap(&mut app, Key::ArrowUp);
         assert_eq!(app.world().resource::<Editor>().driving.row, 4);
         tap(&mut app, Key::Space);
         assert!(app.world().resource::<Editor>().driving.capturing);
         tap(&mut app, Key::Escape);
+        tap(&mut app, Key::ArrowDown);
         tap(&mut app, Key::ArrowDown);
         assert_eq!(app.world().resource::<Editor>().driving.row, 0);
         assert_eq!(app.world().resource::<Editor>().driving.driver, 1);
@@ -3468,6 +3481,11 @@ mod tests {
                 _ => false,
             }
         }
+        // Driving has its own row alongside the profile bindings.
+        editor.adjust_field(STICK_DEADZONE, 12);
+        assert_eq!(editor.draft.stick_deadzone, 12);
+        assert!(editor.pending.contains(STICK_DEADZONE.pointer));
+        *remaining.pointer_mut(STICK_DEADZONE.pointer).unwrap() = Value::Null;
         remaining.as_object_mut().unwrap().remove("schema_version");
         // Race setup edits its own fields, and direct-launch defaults are outside Options.
         for field in RACE {
@@ -3502,6 +3520,7 @@ mod tests {
         editor.save_pending().unwrap();
         assert!(editor.pending.is_empty());
         let saved = settings::read(&path).unwrap();
+        assert_eq!(saved.stick_deadzone, 12);
         assert_eq!(saved.game.seed, 42);
         assert_eq!(saved.game.start_index, 5);
         assert!(saved.game.reverse_track);

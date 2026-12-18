@@ -41,7 +41,9 @@ use crate::{
 };
 use anyhow::{Context, Result, ensure};
 use diagnostics::Stage;
-use reverserally_engine::{assets, recording::Schema, session::observation::Controls};
+use reverserally_engine::{
+    assets, physics::controls, recording::Schema, session::observation::Controls,
+};
 use reverserally_net::lan::{self, Asset, Inputs, Message, Packet, Phase, transport::Connection};
 use serde_json::{Value, json};
 use std::{
@@ -284,11 +286,11 @@ impl Network {
     ) -> Controls {
         if let Some(bindings) = &self.local_bindings {
             std::array::from_fn(|i| {
-                u8::from(
-                    crate::input::physical_key(&bindings[i])
-                        .is_some_and(|key| keys.pressed(key) || keys.just_pressed(key))
-                        || pads.is_some_and(|p| p.held(&bindings[i]) || p.pressed(&bindings[i])),
-                )
+                if let Some(key) = crate::input::physical_key(&bindings[i]) {
+                    u8::from(keys.pressed(key) || keys.just_pressed(key))
+                } else {
+                    pads.map_or(0, |p| p.driving_now(&bindings[i]))
+                }
             })
         } else {
             crate::input::sample_network(keys, pads)
@@ -713,9 +715,7 @@ impl Network {
 
     fn latch_keys(&mut self, keys: Controls, focused: bool) {
         if focused && !self.paused {
-            for (pending, key) in self.pending_keys.iter_mut().zip(keys) {
-                *pending |= key;
-            }
+            self.pending_keys = controls::with_taps(keys, self.pending_keys);
         } else {
             self.pending_keys = [0; 4];
         }
@@ -1017,8 +1017,7 @@ impl Network {
                 echo_ms,
             } if !self.host => {
                 ensure!(
-                    controls.len() == sim.current.count
-                        && controls.iter().flatten().all(|&k| k <= 1),
+                    controls::valid_frame(&controls, sim.current.count),
                     "Invalid authoritative controls"
                 );
                 if sequence <= self.accepted_sequence {

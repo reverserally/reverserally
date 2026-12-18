@@ -1,6 +1,7 @@
 //! Tick-owned controller changes. Native AI borrows a human car's controller
 //! registers for one integration; its physical state and permanent identity stay put.
 use super::{records::Vehicle, world::World};
+use crate::physics::controls::Drive;
 use anyhow::{Result, ensure};
 
 /// At least two plan-view points, each differing from the next around the loop.
@@ -287,7 +288,7 @@ impl Takeover {
 
 pub(super) fn advance(
     world: &mut World,
-    keys: &[[bool; 4]],
+    keys: &[impl Copy + Into<Drive>],
     recorded: Option<&[Option<super::step::Decision>]>,
     evidence: bool,
     held: Option<&[Option<(i32, f64)>]>,
@@ -303,7 +304,7 @@ pub(super) fn advance(
     ensure!(keys.len() == world.cars.len(), "One input per car required");
     let skills = world.skills.clone();
     let mut bindings = Vec::new();
-    let mut keys = keys.to_vec();
+    let mut keys: Vec<Drive> = keys.iter().copied().map(Into::into).collect();
     world.takeover.observe(&world.cars);
     for (slot, skill) in skills.iter().enumerate() {
         if world.takeover.0[slot].mode == HUMAN && !cooling_down(world, slot) {
@@ -331,7 +332,7 @@ pub(super) fn advance(
         };
         car.state.set_u32(0x4c, u32::from(skill));
         world.skills[slot] = Some(skill);
-        keys[slot] = [false; 4];
+        keys[slot] = Drive::default();
     }
     let result = super::step::advance_native(world, &keys, recorded, evidence, held);
     for (slot, hold, finished, counter, identity) in bindings {

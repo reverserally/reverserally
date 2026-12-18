@@ -5,6 +5,7 @@ use super::{
     vehicle::allocate,
     world::World,
 };
+use crate::physics::controls::Drive;
 use anyhow::{Result, ensure};
 const POSITION: usize = 0x4c;
 const VELOCITY: usize = 0xac;
@@ -244,12 +245,13 @@ fn release(p: &mut PitRecord, v: &mut Vehicle, w: &mut World) {
 }
 /// Every car keeps the original eight-worker service mechanics. The authored
 /// crew mirrors one service, preferring a human, without controlling throughput.
-pub fn update(cars: &mut [Vehicle], w: &mut World, keys: &[[bool; 4]]) -> Result<()> {
+pub fn update(cars: &mut [Vehicle], w: &mut World, keys: &[impl Copy + Into<Drive>]) -> Result<()> {
     for (slot, input) in keys.iter().enumerate().take(cars.len()) {
         let human_service = servicing(w, slot) && w.skills[slot].is_none();
         let tyres = &mut w.tyres[slot];
         if human_service {
-            tyres.choose(input[2], input[3]);
+            let drive: Drive = (*input).into();
+            tyres.choose(drive.0[2] >= 50, drive.0[3] >= 50);
             tyres.confirm = (tyres.confirm + 1).min(100);
         } else {
             tyres.hold = 0;

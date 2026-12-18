@@ -1040,10 +1040,16 @@ pub const CONTROLLERS: Field = Field {
     kind: Kind::Keybind,
     help: "",
 };
+pub const STICK_DEADZONE: Field = field!(
+    "Stick deadzone",
+    "/stick_deadzone",
+    Kind::Integer(0, settings::MAX_STICK_DEADZONE as i64, 1),
+    "Ignore small stick movements near the centre on all controllers."
+);
 pub fn all_fields() -> impl Iterator<Item = &'static Field> {
     TABS.iter()
         .flat_map(|(_, fields)| *fields)
-        .chain(std::iter::once(&CONTROLLERS))
+        .chain([&CONTROLLERS, &STICK_DEADZONE])
 }
 pub const KEYBINDS: &[Field] = &{
     use reverserally_engine::keybinds::SHORTCUTS;

@@ -716,7 +716,10 @@ mod tests {
             sent_ms: 7100,
         };
         let packet = |first, following| Packet::new(Message::Input { first, following });
-        let full = packet(first, vec![[0, 0, 1, 0]; MAX_INPUTS - 1]);
+        let full = packet(
+            first,
+            vec![[75, 12, 35, 0].map(crate::physics::controls::encode); MAX_INPUTS - 1],
+        );
         let wire = encode(full.clone())?;
         assert_eq!(
             decode(&wire[4..], Peer::Client, true)?.message,

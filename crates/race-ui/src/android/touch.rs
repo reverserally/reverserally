@@ -5,6 +5,7 @@ use bevy::{
     prelude::*,
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
 };
+use reverserally_engine::physics::controls::with_tap;
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Resource, Default)]
@@ -31,8 +32,8 @@ impl Controls {
         reverserally_core::bridge::InputFrame,
     ) {
         for i in 0..4 {
-            held[0][i] |= self.held[i];
-            pressed[0][i] |= self.pressed[i];
+            held[0][i] = with_tap(self.held[i], held[0][i]);
+            pressed[0][i] = with_tap(self.pressed[i], pressed[0][i]);
         }
         (held, pressed)
     }
