@@ -426,6 +426,7 @@ fn fixed_preferences() -> Result<GameSettings> {
         .stamp()
         .to_string()
         .into();
+    preferences["stick_deadzone"] = 0.into();
     let graphics = preferences["graphics"]
         .as_object_mut()
         .context("Missing benchmark graphics settings")?;
@@ -1007,6 +1008,7 @@ mod tests {
         let settings = fixed_preferences().unwrap();
         settings.validate().unwrap();
         assert!(!settings.log_to_file);
+        assert_eq!(settings.stick_deadzone, 0);
         assert_eq!(
             settings.graphics.windows_backend,
             reverserally_game::settings::WindowsGraphicsBackend::Auto
