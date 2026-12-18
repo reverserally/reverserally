@@ -19,6 +19,8 @@ Join the [ReverseRally Discord](https://discord.gg/8QF97FZmk3) to find other rac
 3. Open **Race**, pick a track, choose **Add human**, then select a car. Use **Add AI** to invite opponents. Choose a race length and press **Start**.
 4. Drive with the arrow keys and press **Esc** to pause. Change your controls in **Settings → Keybinds**. Open **Help** in the main menu for the default menu shortcuts.
 
+For analog driving, choose **Assign controller** in the driver editor. Steer with the left stick, accelerate with the right trigger and brake or reverse with the left. If a stick drifts, increase **Settings → Keybinds → Driving → Stick deadzone** until the car runs straight. This setting defaults to 0% and applies to both sticks on all local controllers, including in multiplayer. It leaves triggers unchanged.
+
 ## Bring your own cars and tracks
 
 Copy `.car` packs to `assets/cars` and `.trk` or `.track` courses to `assets/tracks`, then choose **Refresh assets**.

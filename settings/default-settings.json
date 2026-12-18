@@ -1,7 +1,8 @@
 {
-  "schema_version": "0.6.5",
+  "schema_version": "1.0.1",
   "log_to_file": true,
   "check_for_updates": true,
+  "stick_deadzone": 0,
   "window": {
     "mode": "windowed_fullscreen",
     "resolution": [

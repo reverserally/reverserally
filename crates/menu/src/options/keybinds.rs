@@ -65,6 +65,14 @@ pub(super) fn device(editor: &mut Editor, delta: i32) {
     editor.keybind_profile = menu::page(editor.keybind_profile, delta, count, 1);
 }
 
+pub(super) fn adjust_deadzone(editor: &mut Editor, delta: i32) {
+    let value = (i32::from(editor.draft.stick_deadzone) + delta)
+        .clamp(0, i32::from(settings::MAX_STICK_DEADZONE));
+    if let Err(error) = editor.commit(STICK_DEADZONE, json!(value)) {
+        editor.status = error.to_string();
+    }
+}
+
 pub(super) fn navigate(
     editor: &mut Editor,
     keys: &ButtonInput<Key>,
@@ -83,7 +91,12 @@ pub(super) fn navigate(
         } else {
             1
         };
-        if editor.keybind_focus == Device {
+        if editor.keybind_focus == Driving
+            && editor.driving.row > 0
+            && editor.driving.row == profiles_access.rows(editor.driving.driver)
+        {
+            adjust_deadzone(editor, delta);
+        } else if editor.keybind_focus == Device {
             device(editor, delta);
         } else {
             let current = group(editor);
@@ -99,7 +112,7 @@ pub(super) fn navigate(
         };
         if editor.keybind_focus == Driving {
             let rows = profiles_access.rows(editor.driving.driver);
-            editor.driving.row = menu::page(editor.driving.row, delta, rows, 1);
+            editor.driving.row = menu::page(editor.driving.row, delta, rows + 1, 1);
             editor.driving.error.clear();
             return;
         }
@@ -309,7 +322,7 @@ fn driving(
         } else {
             ""
         };
-        format!("Changes are saved to {profile}{resume}.")
+        format!("Bindings are saved to {profile}{resume}.")
     };
     label(commands, note, message, 16., SUBTLE);
     if !edit.error.is_empty() {
@@ -327,6 +340,33 @@ fn driving(
             RED,
         );
     }
+    let row = bar(commands, parent, 48.);
+    let name = cell(commands, row, 395., true);
+    let focused = edit.row == profile_editor::control_count(network);
+    if focused {
+        commands
+            .entity(name)
+            .insert(BackgroundColor(INK))
+            .entry::<Node>()
+            .and_modify(|mut node| node.height = px(42.));
+    }
+    let ink = if focused { PAPER } else { INK };
+    label(commands, name, STICK_DEADZONE.name, 17., ink);
+    label(
+        commands,
+        name,
+        "   (all controllers)",
+        15.,
+        if focused { PAPER } else { SUBTLE },
+    );
+    let value = cell(commands, row, 395., false);
+    arrows(
+        commands,
+        value,
+        &format!("{}%", editor.draft.stick_deadzone),
+        86.,
+        Action::StickDeadzone,
+    );
 }
 
 pub(crate) fn profile_controls(

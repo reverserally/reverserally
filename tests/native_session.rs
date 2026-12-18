@@ -4438,6 +4438,8 @@ fn weather_lan_prediction_restores_complete_world_replays_only_pending_and_bound
         })
         .unwrap()
     };
+    let steering = [75, 12, 37, 0].map(reverserally_game::physics::controls::encode);
+    let remote_throttle = [49, 0, 0, 0].map(reverserally_game::physics::controls::encode);
     step(&mut host, [0; 4], [0; 4]);
     let schema = Schema::new(&host.world);
     let image = schema.capture(&host.world, &Value::Null).unwrap();
@@ -4456,7 +4458,7 @@ fn weather_lan_prediction_restores_complete_world_replays_only_pending_and_bound
             Authority {
                 tick: 1,
                 acknowledged: 0,
-                controls: vec![[1, 0, 0, 0], [0; 4]],
+                controls: vec![remote_throttle, [0; 4]],
                 racing: true,
                 start_lead: 0,
             },
@@ -4465,10 +4467,10 @@ fn weather_lan_prediction_restores_complete_world_replays_only_pending_and_bound
     let mut expected = host.fork_recorded(&schema, &image).unwrap();
     assert_eq!(prediction.frame(), observe(&expected));
     for sequence in 1..=10 {
-        let keys = [1, 0, u8::from(sequence > 4), 0];
+        let keys = if sequence > 4 { steering } else { [1, 0, 0, 0] };
         let before = observe(&expected);
         assert!(prediction.predict(sequence + 1, keys).unwrap());
-        step(&mut expected, keys, [1, 0, 0, 0]);
+        step(&mut expected, keys, remote_throttle);
         assert_eq!(prediction.previous_frame(), before);
         assert_eq!(prediction.frame(), observe(&expected));
     }
@@ -4501,7 +4503,7 @@ fn weather_lan_prediction_restores_complete_world_replays_only_pending_and_bound
     let mut expected = host.fork_recorded(&schema, &corrected).unwrap();
     for _ in 5..=10 {
         let before = observe(&expected);
-        step(&mut expected, [1, 0, 1, 0], [0, 1, 0, 0]);
+        step(&mut expected, steering, [0, 1, 0, 0]);
         if expected.world.tick == prediction.world().tick {
             assert_eq!(prediction.previous_frame(), before);
         }

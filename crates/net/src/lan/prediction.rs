@@ -195,8 +195,12 @@ impl Prediction {
         ensure!(tick >= self.authoritative_tick, "Prediction tick regressed");
         ensure!(
             controls.len() == self.session.world.cars.len()
-                && controls.iter().flatten().all(|&k| k <= 1),
-            "Nonbinary predicted host input"
+                && controls
+                    .iter()
+                    .flatten()
+                    .copied()
+                    .all(crate::physics::controls::valid),
+            "Invalid predicted host input"
         );
         let (mut restored, race_value) = match rasters {
             Some(rasters) => self.session.fork_prediction_paged(schema, image, rasters)?,
@@ -317,7 +321,10 @@ impl Prediction {
             sequence > self.last_sequence,
             "Prediction input sequence regressed"
         );
-        ensure!(keys.iter().all(|&k| k <= 1), "Nonbinary prediction input");
+        ensure!(
+            keys.iter().copied().all(crate::physics::controls::valid),
+            "Invalid prediction input"
+        );
         self.last_sequence = sequence;
         self.latest_keys = keys;
         if !self.active {

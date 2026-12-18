@@ -9,6 +9,7 @@ pub mod collision;
     reason = "keep the original arithmetic and evaluation order in the geometry routines"
 )]
 pub mod cone_generated;
+pub mod controls;
 pub mod encoding;
 pub mod fields;
 #[expect(

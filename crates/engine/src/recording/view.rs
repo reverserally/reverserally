@@ -16,7 +16,9 @@ pub(super) use marks::TyreMarks;
 pub const FORMAT: crate::data_migration::Format = crate::data_migration::Format {
     name: "replay",
     field: "view_schema",
-    steps: &[],
+    // Tick inputs now admit tagged percentages. Earlier binary endpoints
+    // retain their meaning, so no header or observation needs rewriting.
+    steps: &[(crate::release::Release::new(1, 0, 1), |_| Ok(()))],
 };
 /// The release that last changed the playback contract.
 pub const VERSION: crate::release::Release = FORMAT.current();

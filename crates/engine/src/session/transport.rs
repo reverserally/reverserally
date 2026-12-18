@@ -4,6 +4,7 @@ use super::{
     particles,
     scene::Scene,
 };
+use crate::physics::controls::Drive;
 use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -271,7 +272,7 @@ impl super::Session {
         )
     }
 
-    fn claim_step(&mut self, request: &StepRequest<'_>) -> Result<Vec<Vec<[bool; 4]>>> {
+    fn claim_step(&mut self, request: &StepRequest<'_>) -> Result<Vec<Vec<Drive>>> {
         self.claim_request(request.id, request.tick, request.generation)?;
         ensure!(
             (1..=1000).contains(&request.controls.len()),
@@ -284,10 +285,8 @@ impl super::Session {
             .map(|frame| {
                 frame[..count]
                     .iter()
-                    .map(|keys| {
-                        ensure!(keys.iter().all(|&v| v <= 1), "Controls must be binary");
-                        Ok(keys.map(|v| v != 0))
-                    })
+                    .copied()
+                    .map(Drive::decode)
                     .collect::<Result<Vec<_>>>()
             })
             .collect()

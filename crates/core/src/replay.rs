@@ -136,7 +136,12 @@ pub fn verify(path: &Path, regenerate: bool) -> Result<()> {
             for (key, text) in input[slot].iter_mut().zip(&c[2..]) {
                 *key = text.parse()?;
             }
-            ensure!(input[slot].iter().all(|k| *k <= 1), "Nonbinary controls");
+            ensure!(
+                input[slot]
+                    .into_iter()
+                    .all(reverserally_engine::physics::controls::valid),
+                "Invalid driving controls"
+            );
         }
         let event: Value = serde_json::from_str(&line(&mut events)?)?;
         let (context, recover) = applied_inputs(&event)?;
@@ -355,7 +360,12 @@ pub fn verify_binary(path: &Path, regenerate: bool) -> Result<()> {
                 let event = reader.transition(tick)?;
                 let input: Vec<[u8; 4]> = serde_json::from_value(event["input"].clone())?;
                 ensure!(
-                    input.len() == frame.count && input.iter().flatten().all(|&v| v <= 1),
+                    input.len() == frame.count
+                        && input
+                            .iter()
+                            .flatten()
+                            .copied()
+                            .all(reverserally_engine::physics::controls::valid),
                     "Invalid replay input at {tick}"
                 );
             }

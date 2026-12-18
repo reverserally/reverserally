@@ -1,5 +1,6 @@
 use crate::bridge::Controls;
 use bevy::input::keyboard::Key;
+use reverserally_engine::physics::controls::with_taps;
 
 pub use reverserally_engine::keybinds::Keybinds;
 pub trait ShortcutKey: Clone + Eq + std::hash::Hash + Send + Sync + 'static {
@@ -491,16 +492,14 @@ impl LiveInput {
             }
             return;
         }
-        for (pending, pressed) in self.pending.iter_mut().zip(pressed) {
-            *pending |= pressed;
-        }
+        self.pending = with_taps(pressed, self.pending);
     }
 
     pub fn take(&mut self, held: Controls) -> Controls {
         if self.blocked {
             return [0; 4];
         }
-        let control = std::array::from_fn(|i| held[i] | self.pending[i]);
+        let control = with_taps(held, self.pending);
         self.pending = [0; 4];
         control
     }
@@ -705,20 +704,7 @@ pub fn sample_bindings(
     keys: &bevy::prelude::ButtonInput<bevy::input::keyboard::KeyCode>,
     bindings: &[[String; 4]; crate::bridge::MAX_PLAYERS],
 ) -> (crate::bridge::InputFrame, crate::bridge::InputFrame) {
-    let sample = |pressed: bool| {
-        std::array::from_fn(|i| {
-            std::array::from_fn(|j| {
-                physical_key(&bindings[i][j]).map_or(0, |key| {
-                    u8::from(if pressed {
-                        keys.just_pressed(key)
-                    } else {
-                        keys.pressed(key)
-                    })
-                })
-            })
-        })
-    };
-    (sample(false), sample(true))
+    sample_driving(keys, bindings, None)
 }
 
 pub fn sample_driving(
@@ -726,16 +712,37 @@ pub fn sample_driving(
     bindings: &[[String; 4]; crate::bridge::MAX_PLAYERS],
     pads: Option<&reverserally_visual::gamepad::Gamepads>,
 ) -> (crate::bridge::InputFrame, crate::bridge::InputFrame) {
-    let (mut held, mut pressed) = sample_bindings(keys, bindings);
-    if let Some(pads) = pads {
-        for (i, bindings) in bindings.iter().enumerate() {
-            for (j, binding) in bindings.iter().enumerate() {
-                held[i][j] |= u8::from(pads.held(binding));
-                pressed[i][j] |= u8::from(pads.pressed(binding));
+    let mut held = [[0; 4]; crate::bridge::MAX_PLAYERS];
+    let mut pressed = held;
+    for (i, bindings) in bindings.iter().enumerate() {
+        for (j, binding) in bindings.iter().enumerate() {
+            if let Some(key) = physical_key(binding) {
+                held[i][j] = u8::from(keys.pressed(key));
+                pressed[i][j] = u8::from(keys.just_pressed(key));
+            } else if let Some(pads) = pads {
+                (held[i][j], pressed[i][j]) = pads.driving(binding);
             }
         }
     }
     (held, pressed)
+}
+
+/// Driving bindings also dismiss the briefing and switch results pages.
+/// Use ordinary button thresholds for those actions, even on a sensitive stick.
+pub fn driving_shortcuts(
+    keys: &bevy::prelude::ButtonInput<bevy::prelude::KeyCode>,
+    bindings: &[[String; 4]; crate::bridge::MAX_PLAYERS],
+    pads: Option<&reverserally_visual::gamepad::Gamepads>,
+) -> crate::bridge::InputFrame {
+    std::array::from_fn(|i| {
+        std::array::from_fn(|j| {
+            let binding = &bindings[i][j];
+            u8::from(
+                physical_key(binding).is_some_and(|k| keys.just_pressed(k))
+                    || pads.is_some_and(|p| p.pressed(binding)),
+            )
+        })
+    })
 }
 
 /// Multiplayer controls are local to this installation, not remote driver profiles.
@@ -751,11 +758,11 @@ pub fn sample_network(
         bevy::prelude::KeyCode::ArrowRight,
     ];
     std::array::from_fn(|i| {
-        u8::from(
-            keys.pressed(arrows[i])
-                || keys.just_pressed(arrows[i])
-                || pads.is_some_and(|pads| pads.held(&bindings[i]) || pads.pressed(&bindings[i])),
-        )
+        if keys.pressed(arrows[i]) || keys.just_pressed(arrows[i]) {
+            1
+        } else {
+            pads.map_or(0, |pads| pads.driving_now(&bindings[i]))
+        }
     })
 }
 pub fn controller_app() -> (bevy::prelude::App, bevy::prelude::Entity) {
@@ -794,6 +801,48 @@ pub fn controller_button(
 #[cfg(test)]
 pub mod tests {
     use super::*;
+
+    #[test]
+    fn analog_gamepad_preserves_small_movements_trigger_taps_and_direction() {
+        use bevy::{input::gamepad::*, prelude::*};
+        use reverserally_engine::physics::controls::encode;
+        use reverserally_visual::gamepad::Gamepads;
+        let (mut app, entity) = controller_app();
+        let bindings = std::array::from_fn(reverserally_engine::profiles::gamepad_bindings);
+        let keys = ButtonInput::default();
+        let stick =
+            |app: &mut App, value| {
+                app.world_mut().write_message(RawGamepadEvent::Axis(
+                    RawGamepadAxisChangedEvent::new(entity, GamepadAxis::LeftStickX, value),
+                ));
+            };
+        stick(&mut app, -328. / 32767.);
+        controller_button(&mut app, entity, GamepadButton::RightTrigger2, 0.25);
+        controller_button(&mut app, entity, GamepadButton::LeftTrigger2, 0.125);
+        controller_button(&mut app, entity, GamepadButton::LeftTrigger2, 0.);
+        app.update();
+        let pads = app.world().resource::<Gamepads>();
+        let (held, pressed) = sample_driving(&keys, &bindings, Some(pads));
+        assert_eq!(held[0], [25, 0, 1, 0].map(encode));
+        assert_eq!(driving_shortcuts(&keys, &bindings, Some(pads))[0], [0; 4]);
+        assert_eq!(
+            sample_network(&keys, Some(pads)),
+            [25, 12, 1, 0].map(encode)
+        );
+        let mut queue = PlayersInput::default();
+        queue.observe(held, pressed);
+        assert_eq!(queue.take(held)[0], [25, 12, 1, 0].map(encode));
+        assert_eq!(queue.take(held)[0], held[0]);
+        stick(&mut app, 0.375);
+        controller_button(&mut app, entity, GamepadButton::RightTrigger2, 0.75);
+        app.update();
+        let (held, pressed) = sample_driving(&keys, &bindings, Some(app.world().resource()));
+        assert_eq!(held[0], [75, 0, 0, 37].map(encode));
+        queue.observe(held, pressed);
+        queue.clear();
+        queue.observe(held, pressed);
+        assert_eq!(queue.take(held)[0], [0; 4]);
+    }
 
     #[test]
     fn gamepad_taps_recovery_and_keyboard_players_share_the_fixed_tick_queue() {

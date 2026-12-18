@@ -1284,7 +1284,7 @@ pub fn drive(
         }
     }
     if flow.phase == reverserally_race_ui::race_ui::Phase::Results && window.focused {
-        let (_, pressed) = reverserally_core::input::sample_driving(
+        let pressed = reverserally_core::input::driving_shortcuts(
             &physical_keys,
             &sim.bridge.bindings,
             gamepads.as_deref(),
@@ -1470,6 +1470,15 @@ pub fn drive(
             &sim.bridge.bindings,
             gamepads.as_deref(),
         );
+        let pressed = if flow.phase == reverserally_race_ui::race_ui::Phase::Briefing {
+            reverserally_core::input::driving_shortcuts(
+                &physical_keys,
+                &sim.bridge.bindings,
+                gamepads.as_deref(),
+            )
+        } else {
+            pressed
+        };
         #[cfg(feature = "android-spike")]
         let (held, pressed) = if sim.is_android()
             && sim.script.is_none()

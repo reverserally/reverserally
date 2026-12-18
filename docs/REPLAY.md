@@ -24,6 +24,15 @@ unrelated output when a recording fails.
 debugging and continuation. Checkpoints, traces and live rewind are tied to
 the build. Playback compatibility does not extend to resuming those states.
 
+## Driving inputs
+
+Local controllers apply the stick deadzone before recording or sending input.
+Each tick carries four bytes in throttle, brake, left, right order. Zero means
+released and one means full input, preserving older recordings. Partial input
+uses whole percentages 1 through 99 with the high bit set. Multiplayer press
+history keeps the strength of a tap even if the release arrives first.
+The separate `player-controls-v1` scenario format stays binary.
+
 ## Inspect a race
 
 The AI tools run without a renderer. Use a new directory per run. These examples use the bundled Marshal and Aragon.

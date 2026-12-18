@@ -1,5 +1,5 @@
 //! Ordered vehicle stages from the active AI/pit-limiter successor.
-use super::{math::*, records::Vehicle, surfaces, world::World};
+use super::{controls::Drive, math::*, records::Vehicle, surfaces, world::World};
 use anyhow::{Result, ensure};
 
 pub(super) const COOLDOWN_SPEED: f32 = 10.;
@@ -141,16 +141,16 @@ fn steering_turn(is_ai: bool, speed: f32, forward_speed: f32, steering: f32) -> 
 pub fn before_world(
     v: &mut Vehicle,
     w: &mut World,
-    keys: [bool; 4],
+    keys: impl Into<Drive>,
     mut controller: impl FnMut(&mut Vehicle, &mut World) -> Result<(i32, f32)>,
 ) -> Result<ForceOutput> {
     let recovery = righting(v);
     // Terminal damage holds a retired car still: no controls, brakes on.
     let retired = w.settings.retires(v.state.u16(0xe0), v.state.u16(0xe2));
     let keys = if recovery || retired {
-        [false; 4]
+        Drive::default()
     } else {
-        keys
+        keys.into()
     };
     let mut velocity = v.state.vec(0x64);
     let mut omega = v.state.vec(0x70);
@@ -251,10 +251,7 @@ pub fn before_world(
         v.state.raw[1] -= 1;
         (0, 0.0)
     } else {
-        (
-            i32::from(keys[0]) - i32::from(keys[1]),
-            (i32::from(keys[2]) - i32::from(keys[3])) as f32,
-        )
+        keys.commands()
     };
     let (action, steering) = if retired {
         (0, 0.0)
@@ -269,17 +266,25 @@ pub fn before_world(
     let mut powered = false;
     if action > i32::from(is_ai) && v.state.raw[3] > 9 {
         let term = if fuel > 0 {
-            ((14710.0 / 100.0) * v.param(0xa4)) / mass
+            // Preserve the native f32 operation order and full AI power.
+            let power = if is_ai {
+                1.0
+            } else {
+                (action - 1) as f32 / 99.0
+            };
+            ((power * 14710.0 / 100.0) * v.param(0xa4)) / mass
         } else {
             14.71
         };
         drive = sqrt(term + drive * drive);
         powered = true;
     } else if action < 0 {
+        // Only the offset scales while braking forward.
+        let brake = if is_ai { 1.0 } else { -action as f32 / 100.0 };
         if u * 9.25 > 2.0 {
-            drive = u * 0.25 - 2.0;
+            drive = u * 0.25 - brake * 2.0;
         } else if v.state.raw[3] > 9 {
-            drive = -sqrt(drive * drive + 14.71);
+            drive = -sqrt(drive * drive + (brake * 1471.0) / 100.0);
             powered = true;
         } else {
             drive = coast(u);
@@ -402,7 +407,7 @@ pub fn before_world(
         braking: if is_ai || retired {
             action <= 0
         } else {
-            keys[1]
+            keys.0[1] > 10
         },
     })
 }
@@ -634,6 +639,63 @@ pub fn contact(v: &mut Vehicle, w: &mut World, slowdown: f32) -> Result<(f32, f3
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn analog_forces_match_reference() {
+        use super::super::controls::encode;
+        // The original input and force block, with SDL returning the first
+        // signed axis counts for each percentage. Hash the three outputs
+        // below, in order, as little-endian f32 bits. No renderer or AI.
+        #[derive(serde::Deserialize)]
+        struct Reference {
+            cases: Vec<(f32, String)>,
+        }
+        let reference: Reference = serde_json::from_str(include_str!(
+            "../../../../fixtures/native-analog-forces-v1.json"
+        ))
+        .unwrap();
+        let mut world = super::super::tyres::tests::world(1);
+        world.settings.fuel_mass = 0;
+        world.settings.fuel_use = 0;
+        let mut car = world.cars[0].clone();
+        car.state = Default::default();
+        car.state.set_u32(0x48, 273);
+        car.state.set_vec(0x7c, [1., 0., 0.]);
+        car.state.set_vec(0x88, [0., 1., 0.]);
+        car.state.set_vec(0x94, [0., 0., 1.]);
+        car.state.set_u16(0xe0, 50000);
+        car.state.set_u16(0xde, u16::MAX);
+        car.definition.set(0xa4, 100.);
+        car.definition.set(0xa8, 100.);
+        car.definition.set(0xac, 1.);
+        car.definition.set(0xb0, 1000.);
+        // Rear grip keeps the tyres below saturation. No front load gives
+        // the probe's steering strength of 0.2, with rotation factor 1.
+        car.state.set(0xac, 100.);
+        car.state.raw[0xe6] = 2;
+        car.definition.set(0x30, 1.);
+        for (speed, expected) in reference.cases {
+            let mut bytes = Vec::new();
+            for net in -100_i32..=100 {
+                let positive = net.max(0) as u8;
+                let negative = (-net).max(0) as u8;
+                let input =
+                    Drive::decode([positive, negative, positive, negative].map(encode)).unwrap();
+                let mut v = car.clone();
+                v.state.set(0xa0, speed);
+                v.state.set(0x6c, speed);
+                before_world(&mut v, &mut world, input, |_, _| unreachable!()).unwrap();
+                for offset in [0x6c, 0x74, 0xa0] {
+                    bytes.extend(v.state.get(offset).to_le_bytes());
+                }
+            }
+            assert_eq!(
+                crate::assets::sha256(&bytes),
+                expected,
+                "forward speed {speed}"
+            );
+        }
+    }
 
     #[test]
     fn speed_governors_keep_cruising_tyres_from_spinning_and_preserve_real_slides() {

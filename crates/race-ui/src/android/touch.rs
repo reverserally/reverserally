@@ -31,8 +31,12 @@ impl Controls {
         reverserally_core::bridge::InputFrame,
     ) {
         for i in 0..4 {
-            held[0][i] |= self.held[i];
-            pressed[0][i] |= self.pressed[i];
+            if self.held[i] != 0 {
+                held[0][i] = 1;
+            }
+            if self.pressed[i] != 0 {
+                pressed[0][i] = 1;
+            }
         }
         (held, pressed)
     }

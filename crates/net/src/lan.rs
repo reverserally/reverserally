@@ -12,12 +12,13 @@ pub mod state;
 pub mod test_link;
 pub mod transport;
 
+use crate::physics::controls::{valid, with_taps};
 use crate::session::observation::Controls;
 use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-pub const PROTOCOL: &str = "reverserally-lan-v32";
+pub const PROTOCOL: &str = "reverserally-lan-v33";
 /// Cars in one network race, people and host AI together: the native grid.
 pub const CAR_LIMIT: usize = crate::physics::world::MAX_DRIVERS;
 /// People connected to one race, host included. More members are a separate
@@ -33,9 +34,16 @@ pub const JOIN_TIMEOUT_MS: u64 = 30_000;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Press {
+    pub value: u8,
     pub sequence: u64,
     pub observed_tick: u64,
     pub sent_ms: u64,
+}
+
+impl Press {
+    fn valid(&self) -> bool {
+        valid(self.value) && (self.sequence == 0) == (self.value == 0)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -56,8 +64,9 @@ impl Input {
     pub fn next_command(mut self, keys: Controls) -> Self {
         self.sequence += 1;
         for (i, &key) in keys.iter().enumerate() {
-            if key > self.keys[i] {
+            if key != 0 && self.keys[i] == 0 {
                 self.presses[i] = Press {
+                    value: key,
                     sequence: self.sequence,
                     observed_tick: self.observed_tick,
                     sent_ms: self.sent_ms,
@@ -78,8 +87,10 @@ impl Input {
             self.keys
                 .iter()
                 .chain(following.iter().flatten())
-                .all(|&key| key <= 1),
-            "Nonbinary LAN input"
+                .copied()
+                .all(valid)
+                && self.presses.iter().all(Press::valid),
+            "Invalid LAN input"
         );
         Ok(())
     }
@@ -303,7 +314,7 @@ impl Inputs {
             ready,
             sent_ms,
         } = message;
-        ensure!(keys.iter().all(|&k| k <= 1), "Nonbinary LAN input");
+        ensure!(keys.iter().copied().all(valid), "Invalid LAN input");
         ensure!(
             *observed_tick <= tick,
             "Input references a future host tick"
@@ -316,7 +327,8 @@ impl Inputs {
         ensure!(*sent_ms >= self.last_sent_ms, "Input send time regressed");
         for (i, press) in presses.iter().enumerate() {
             ensure!(
-                press.sequence <= *sequence
+                press.valid()
+                    && press.sequence <= *sequence
                     && press.sequence >= self.presses[i]
                     && press.observed_tick <= *observed_tick
                     && press.sent_ms <= *sent_ms,
@@ -334,12 +346,14 @@ impl Inputs {
             return Ok(false);
         }
         for (i, &key) in keys.iter().enumerate() {
-            self.pressed[i] |= key & (1 - self.keys[i]);
+            if key != 0 && self.keys[i] == 0 {
+                self.pressed[i] = key;
+            }
             let press = presses[i];
             if press.sequence > self.presses[i]
                 && (sent_ms - press.sent_ms).saturating_add(self.queue_delay_ms) < STALE_MS
             {
-                self.pressed[i] = 1;
+                self.pressed[i] = press.value;
             }
             self.presses[i] = press.sequence;
         }
@@ -374,7 +388,7 @@ impl Inputs {
             self.keys = [0; 4];
             self.pressed = [0; 4];
         }
-        let keys = std::array::from_fn(|i| self.keys[i] | self.pressed[i]);
+        let keys = with_taps(self.keys, self.pressed);
         self.pressed = [0; 4];
         keys
     }
@@ -452,6 +466,7 @@ mod tests {
         assert_eq!(
             commands[2].presses[2],
             Press {
+                value: 1,
                 sequence: 8,
                 observed_tick: 11,
                 sent_ms: 80
@@ -477,6 +492,31 @@ mod tests {
         }
         Ok(())
     }
+    #[test]
+    fn analog_changes_are_held_and_lost_taps_recover_their_strength() -> Result<()> {
+        use crate::physics::controls::encode;
+        let light = [21, 0, 35, 0].map(encode);
+        let deeper = [80, 0, 60, 0].map(encode);
+        let first = input(1, 0, [0; 4]).next_command(light);
+        let changed = first.next_command(deeper);
+        assert_eq!(changed.presses, first.presses);
+        let mut receiver = Inputs::default();
+        receiver.receive(&first, 0, 0)?;
+        receiver.receive(&changed, 1, 0)?;
+        assert_eq!(receiver.take(1), deeper);
+        assert_eq!(receiver.take(2), deeper);
+        let released = first.next_command([0; 4]);
+        let mut lost = Inputs::default();
+        lost.receive(&released, 1, 0)?;
+        assert_eq!(lost.take(1), light);
+        assert_eq!(lost.take(2), [0; 4]);
+        let mut invalid = released;
+        invalid.presses[0].value = 0x80;
+        assert!(invalid.commands(&[]).is_err());
+        assert!(Inputs::default().receive(&invalid, 0, 0).is_err());
+        Ok(())
+    }
+
     #[test]
     fn incompatible_builds_and_protocols_are_rejected() {
         assert!(admit(PROTOCOL, "a", "a").is_ok());
@@ -553,6 +593,7 @@ mod tests {
             let mut release = input(3, 0, [0; 4]);
             release.sent_ms = sent_ms;
             release.presses[0] = Press {
+                value: 1,
                 sequence: 2,
                 observed_tick: 0,
                 sent_ms: 10,
@@ -568,6 +609,7 @@ mod tests {
         let mut released = input(3, 10, [0; 4]);
         released.sent_ms = 110;
         released.presses[0] = Press {
+            value: 1,
             sequence: 2,
             observed_tick: 9,
             sent_ms: 100,
