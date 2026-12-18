@@ -328,6 +328,7 @@ jobs:
       - run: node --test .github/scripts/*.test.cjs
       - run: python3 -B .github/scripts/test-install-eos.py
       - run: bash -n .github/scripts/archive-release.sh && bash -n .github/scripts/publish-release.sh
+      - run: bash .github/scripts/test-publish-release.sh
 
   verified:
     # Keep failures and unexpected skips blocking the required status.
