@@ -65,3 +65,9 @@ Omitting `--update-feed` disables online updates. Test the extracted ZIP with it
 5. Check both HTTPS feeds and an installed previous build. For an interrupted upload, rerun with the same tag and commit. A published release is never overwritten. Recovery uses its signed public assets and refuses rollback to an older release. Keep main at the release commit until the feeds are confirmed.
 
 To withdraw an offer, have the bucket operator restore the previous public release’s signed JSON for both platforms. If there is no earlier public release, remove the two feed objects. Check the HTTPS responses after cache expiry. This stops further offers. Players already on the affected version need a newer release.
+
+## Site statistics
+
+The [site stack](../.github/aws/site.yml) sends the HTTP method, path and response status for all site requests to CloudWatch Logs with one-day retention. It omits IP addresses, query strings, cookies and user agents.
+
+CloudWatch keeps aggregate counts of successful update checks by platform and HTML page requests, including browser cache revalidations. Repeat visits and automated requests count, so these totals cannot tell us how many individual players launched the game.

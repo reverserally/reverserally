@@ -20,6 +20,7 @@ Start with [setup and checks](docs/SETUP.md). Inspect the branch and status. Pre
 
 ## Files and delivery
 
+- Before every push, check that the branch name is suitable for the repository and accurately describes the implemented changes.
 - Read [asset contracts](docs/FORMATS.md) before changing codecs. Bound decoding, retain opaque bytes, verify source identity and publish atomically. Asset-writing tests use disposable copies. Never silently substitute another asset. Keep the RR source files, generated pack and [credits](CREDITS.md) in sync.
 - Add-on consumers rely on [the server guide](docs/ADDONS.md) and [result contracts](docs/RESULTS.md). Keep them in sync with schemas. Installed games update using their existing reader, trusted key, swap journal and package manifest.
 - Keep secrets, private collections and machine paths out of Git. Read local `.env` as literal assignments, never source it. Look in the primary checkout only when this one has no file. Commented roots are discovery hints. Never combine collections or change persistent settings to pick one.
