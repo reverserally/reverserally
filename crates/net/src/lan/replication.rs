@@ -310,7 +310,7 @@ pub(crate) mod tests {
 
     /// A small GR1 world for raster pages.
     pub(crate) fn world() -> World {
-        constructed(include_bytes!("../../../../fixtures/oval.trk"))
+        constructed(include_bytes!("../../../../assets/tracks/RR/kaward.trk"))
     }
     /// A GR2 world, for rasters of the largest supported size.
     fn gr2_world() -> World {

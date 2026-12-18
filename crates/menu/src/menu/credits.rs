@@ -36,6 +36,12 @@ const SECTIONS: &[(&str, &[&[Span]])] = &[
         "Community tracks",
         &[
             &[
+                Name("Aeon"),
+                Plain(" created the 20 track layouts in the "),
+                Title("Advance Series"),
+                Plain("."),
+            ],
+            &[
                 Name("Crowella"),
                 Plain(" (@crowellafornia) created "),
                 Title("Al-Mahayda-RR"),
@@ -53,6 +59,12 @@ const SECTIONS: &[(&str, &[&[Span]])] = &[
                 Title("Sokol"),
                 Plain(" and "),
                 Title("Termas"),
+                Plain("."),
+            ],
+            &[
+                Name("Kaward"),
+                Plain(" (@kaward88) created "),
+                Title("Kaward circuit"),
                 Plain("."),
             ],
         ],

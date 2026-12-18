@@ -120,7 +120,7 @@ fn full_request() -> Value {
     let mut request = json!({
         "schema": 1,
         "request_id": "career-round-3",
-        "track": assets().join("../fixtures/oval.trk"),
+        "track": assets().join("tracks/RR/kaward.trk"),
         "laps": 3,
         "reverse": true,
         "seed": 4_294_967_295u32,

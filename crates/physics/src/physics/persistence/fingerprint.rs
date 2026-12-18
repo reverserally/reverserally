@@ -70,7 +70,7 @@ mod tests {
         let car = car::decode_pack(&std::fs::read(root.join("cars/RR/ReverseRally.car")).unwrap())
             .unwrap()
             .remove(1);
-        for path in ["../fixtures/oval.trk", "tracks/RR/Aragon.track"] {
+        for path in ["tracks/RR/kaward.trk", "tracks/RR/Aragon.track"] {
             let track = Track::decode(&std::fs::read(root.join(path)).unwrap()).unwrap();
             let mut world = World::construct(
                 &track,

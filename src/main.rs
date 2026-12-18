@@ -1102,7 +1102,7 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
         for (from, to) in [
             ("cars/RR/ReverseRally.car", "assets/cars"),
-            ("../fixtures/oval.trk", "assets/tracks"),
+            ("tracks/RR/kaward.trk", "assets/tracks"),
         ] {
             fs::create_dir_all(dir.join(to)).unwrap();
             let from = root.join(from);
@@ -1162,8 +1162,8 @@ mod tests {
         let tracks = listed("tracks");
         assert_eq!(tracks.len(), 1);
         let mut track =
-            Track::decode(&fs::read(root.join("../fixtures/oval.trk")).unwrap()).unwrap();
-        assert_eq!(tracks[0]["name"], "oval");
+            Track::decode(&fs::read(root.join("tracks/RR/kaward.trk")).unwrap()).unwrap();
+        assert_eq!(tracks[0]["name"], "kaward");
         assert_eq!(tracks[0]["gr2"], false);
         assert_eq!(tracks[0]["lap_meters"], track.ai_track_length());
         assert_eq!(tracks[0]["course_sha256"]["forward"], track.course_sha256());

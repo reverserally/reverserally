@@ -223,7 +223,8 @@ mod tests {
     use crate::physics::world::{IDS, Participant, Settings};
 
     fn world() -> World {
-        let track = Track::decode(include_bytes!("../../../../fixtures/oval.trk")).unwrap();
+        let track =
+            Track::decode(include_bytes!("../../../../assets/tracks/RR/kaward.trk")).unwrap();
         let car = car::decode_pack(include_bytes!(
             "../../../../assets/cars/RR/ReverseRally.car"
         ))

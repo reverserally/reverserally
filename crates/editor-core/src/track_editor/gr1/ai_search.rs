@@ -561,7 +561,7 @@ fn perturb(p: Params, seed: &mut u64) -> Params {
 
 #[cfg(test)]
 mod tests {
-    use super::super::tests::{oval, rr_cars};
+    use super::super::tests::{converted, rr_cars};
     use super::*;
 
     #[test]
@@ -585,7 +585,7 @@ mod tests {
 
     #[test]
     fn search_keeps_the_best_scored_corridor_and_its_pit_routes_admit() {
-        let (document, line, pit) = oval();
+        let (document, line, pit) = converted("DerryringOvl");
         let (_, cars) = rr_cars();
         let survey = Survey::new(&document, &line, &pit).unwrap();
         let mut search = Search::new(&document, survey, &cars, Some(BUDGET), None).unwrap();
@@ -611,7 +611,7 @@ mod tests {
 
     #[test]
     fn cancellation_stops_the_search_and_the_import_before_driving() {
-        let (document, line, pit) = oval();
+        let (document, line, pit) = converted("kaward");
         let (_, cars) = rr_cars();
         let control = Control::default();
         control.cancel();
@@ -620,9 +620,10 @@ mod tests {
             Search::new(&document, survey, &cars, Some(BUDGET), Some(&control)).unwrap();
         assert!(search.run().is_err());
         assert!(search.evaluated.is_empty());
-        let bytes =
-            std::fs::read(std::path::Path::new(env!("GAME_ROOT")).join("fixtures/oval.trk"))
-                .unwrap();
-        assert!(super::super::import(&bytes, "Oval", &cars, &control).is_err());
+        let bytes = std::fs::read(
+            std::path::Path::new(env!("GAME_ROOT")).join("assets/tracks/RR/kaward.trk"),
+        )
+        .unwrap();
+        assert!(super::super::import(&bytes, "kaward", &cars, &control).is_err());
     }
 }

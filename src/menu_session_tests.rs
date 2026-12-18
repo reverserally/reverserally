@@ -3897,13 +3897,13 @@ fn rolling_start_series_resolves_each_course_without_changing_saved_rules() {
     let assets = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
     // Give the middle round a valid lap too short for the 24-car rolling grid.
     let short = fixture.0.join("short.trk");
-    let mut bytes = fs::read(assets.join("../fixtures/oval.trk")).unwrap();
+    let mut bytes = fs::read(assets.join("tracks/RR/kaward.trk")).unwrap();
     bytes[8] = 30;
     fs::write(&short, bytes).unwrap();
     config.set_tracks([
         assets.join("tracks/RR/Aragon.track"),
         short,
-        assets.join("../fixtures/oval.trk"),
+        assets.join("tracks/RR/kaward.trk"),
     ]);
     config.write(&saved_path, false).unwrap();
     for (round, rolling) in [true, false, true].into_iter().enumerate() {
@@ -3950,10 +3950,10 @@ fn rolling_queue_reaches_the_line_without_checkpoints_laps_or_penalties() {
         serde_json::to_vec(&config).unwrap(),
     )
     .unwrap();
-    // Martinsville's 24-car queue reaches back past its last checkpoints.
+    // Kaward's 24-car queue reaches back past its last checkpoints.
     fs::copy(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures/oval.trk"),
-        f.0.join("martinsville.trk"),
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets/tracks/RR/kaward.trk"),
+        f.0.join("kaward.trk"),
     )
     .unwrap();
     let roster: Vec<_> = (0..24)
@@ -3964,7 +3964,7 @@ fn rolling_queue_reaches_the_line_without_checkpoints_laps_or_penalties() {
         serde_json::to_vec(&roster).unwrap(),
     )
     .unwrap();
-    let session = Session::new(&json!({"roster":f.0.join("roster.json"),"track":f.0.join("martinsville.trk"),"palette":f.0.join("test.pal"),"no_scenery":true,"laps":3}), &f.0).unwrap();
+    let session = Session::new(&json!({"roster":f.0.join("roster.json"),"track":f.0.join("kaward.trk"),"palette":f.0.join("test.pal"),"no_scenery":true,"laps":3}), &f.0).unwrap();
     let (bridge, ready) = crate::bridge::Bridge::from_session(session, json!({})).unwrap();
     let mut sim = Simulation::new(
         bridge,

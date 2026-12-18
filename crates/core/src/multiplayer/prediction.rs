@@ -56,7 +56,7 @@ mod tests {
         std::fs::create_dir(&dir).unwrap();
         for (source, target) in [
             ("assets/cars/RR/ReverseRally.car", "car.car"),
-            ("fixtures/oval.trk", "track.trk"),
+            ("assets/tracks/RR/kaward.trk", "track.trk"),
             ("assets/palettes/RR/ReverseRally.pal", "palette.pal"),
         ] {
             std::fs::copy(root.join(source), dir.join(target)).unwrap();

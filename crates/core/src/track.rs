@@ -1049,7 +1049,7 @@ mod tests {
             &[],
         )
         .unwrap();
-        let path = root.join("../fixtures/oval.trk");
+        let path = root.join("tracks/RR/kaward.trk");
         let track = Track::decode(&std::fs::read(&path).unwrap()).unwrap();
         let asset = Asset::from_view(
             visual::track(
@@ -1114,7 +1114,7 @@ mod tests {
             &[],
         )
         .unwrap();
-        for name in ["../fixtures/oval.trk", "tracks/RR/Aragon.track"] {
+        for name in ["tracks/RR/kaward.trk", "tracks/RR/Aragon.track"] {
             let path = root.join(name);
             let track = Track::decode(&std::fs::read(&path).unwrap()).unwrap();
             let mut asset = Asset::from_view(
@@ -1274,7 +1274,7 @@ mod tests {
             &[],
         )
         .unwrap();
-        let path = root.join("../fixtures/oval.trk");
+        let path = root.join("tracks/RR/kaward.trk");
         let track = Track::decode(&std::fs::read(&path).unwrap()).unwrap();
         let mut asset = Asset::from_view(
             visual::track(

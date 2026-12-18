@@ -290,7 +290,7 @@ fn rally_skip_to_results_matches_normal_ai_simulation_and_removes_finishers() {
     let assets = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
     fs::copy(assets.join("cars/RR/ReverseRally.car"), f.0.join("test.car")).unwrap();
     fs::copy(
-        assets.join("../fixtures/oval.trk"),
+        assets.join("tracks/RR/kaward.trk"),
         f.0.join("test.trk"),
     )
     .unwrap();
@@ -391,7 +391,7 @@ fn stage_circuit_assets(f: &Fixture) {
     let assets = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
     for (source, target) in [
         ("cars/RR/ReverseRally.car", "test.car"),
-        ("../fixtures/oval.trk", "test.trk"),
+        ("tracks/RR/kaward.trk", "test.trk"),
         ("palettes/RR/ReverseRally.pal", "test.pal"),
     ] {
         fs::copy(assets.join(source), f.0.join(target)).unwrap();
@@ -739,7 +739,7 @@ fn staggered_qualifying_finishes_ai_field_and_regenerates_complete_results() {
         let assets = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
         fs::copy(assets.join("cars/RR/ReverseRally.car"), f.0.join("test.car")).unwrap();
         fs::copy(
-            assets.join("../fixtures/oval.trk"),
+            assets.join("tracks/RR/kaward.trk"),
             f.0.join("test.trk"),
         )
         .unwrap();
@@ -779,7 +779,8 @@ fn solo_qualifying_runs_ai_before_tick_zero_and_preserves_results_in_replays() {
         let f = Fixture::new();
         let assets = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
         fs::copy(assets.join("cars/RR/ReverseRally.car"), f.0.join("test.car")).unwrap();
-        fs::copy(assets.join("../fixtures/oval.trk"), f.0.join("test.trk")).unwrap();
+        // Both human cars follow the same first 300 ticks with or without the AI.
+        fs::copy(assets.join("tracks/RR/Lakewai HL.trk"), f.0.join("test.trk")).unwrap();
 
         let length = QualifyingLength { distance, length: 1 };
         let mut solo = test_race_sim(

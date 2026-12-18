@@ -8,10 +8,11 @@ type Include = Option<fn(&str) -> bool>;
 
 /// Each shipped folder with the files it ships. Tracks ship whole and keep the
 /// records a destination has saved into them.
-const FOLDERS: [(&str, Include); 4] = [
+const FOLDERS: [(&str, Include); 5] = [
     ("cars/RR", Some(car_file)),
     ("palettes/RR", Some(palette_file)),
     ("tracks/RR", None),
+    ("terrain", Some(|name| extension(name, &["rrmat"]))),
     ("sounds/RR", Some(sound_file)),
 ];
 

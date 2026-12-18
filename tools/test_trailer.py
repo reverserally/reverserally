@@ -75,7 +75,7 @@ class RaceScoutTests(unittest.TestCase):
 
     @requires_director
     def test_diagnostic_take_preserves_a_runnable_director(self):
-        track = trailer.ROOT / "fixtures/oval.trk"
+        track = trailer.ROOT / "assets/tracks/RR/kaward.trk"
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
             roster = root / "grid.json"

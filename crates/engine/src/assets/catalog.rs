@@ -565,8 +565,8 @@ mod tests {
         fs::copy(asset("cars/RR/ReverseRally.car"), cars.join("Cars.car")).unwrap();
         fs::copy(asset("cars/RR/ReverseRally.car"), cars.join("BTCC.car")).unwrap();
         fs::write(cars.join("Broken.car"), b"not a car pack").unwrap();
-        fs::copy(asset("../fixtures/oval.trk"), tracks.join("c.trk")).unwrap();
-        fs::copy(asset("../fixtures/oval.trk"), tracks.join("a/x.trk")).unwrap();
+        fs::copy(asset("tracks/RR/kaward.trk"), tracks.join("c.trk")).unwrap();
+        fs::copy(asset("tracks/RR/kaward.trk"), tracks.join("a/x.trk")).unwrap();
         fs::copy(asset("tracks/RR/Aragon.track"), tracks.join("a/b/y.track")).unwrap();
         fs::write(tracks.join("B/z.trk"), b"not a track").unwrap();
         (cars, tracks)
@@ -586,9 +586,9 @@ mod tests {
                 .unwrap()
                 .clone()
         };
-        let surkit = Track::decode(&fs::read(asset("../fixtures/oval.trk")).unwrap()).unwrap();
+        let kaward = Track::decode(&fs::read(asset("tracks/RR/kaward.trk")).unwrap()).unwrap();
         let pargy = Track::decode(&fs::read(asset("tracks/RR/Aragon.track")).unwrap()).unwrap();
-        for (name, track) in [("c", surkit), ("y", pargy)] {
+        for (name, track) in [("c", kaward), ("y", pargy)] {
             let entry = entry(name);
             assert_eq!(entry["gr2"], json!(track.gr2.is_some()));
             assert_eq!(entry["ai_route"], json!(true));
@@ -684,9 +684,9 @@ mod tests {
         );
 
         // A summary the file does not match proves it was not read.
-        let surkit = key(&cache, &tracks.join("c.trk"));
+        let kaward = key(&cache, &tracks.join("c.trk"));
         rewrite(&cache, |v| {
-            v["files"][&surkit]["summary"]["grid_slots"] = json!(99)
+            v["files"][&kaward]["summary"]["grid_slots"] = json!(99)
         });
         assert_eq!(
             listing(&cars, &tracks, Some(&cache))["tracks"][0]["grid_slots"],
@@ -764,10 +764,10 @@ mod tests {
         let cache = scratch.0.join(CACHE_FILE);
         let full = listing(&cars, &tracks, None);
         listing(&cars, &tracks, Some(&cache));
-        let surkit = key(&cache, &tracks.join("c.trk"));
+        let kaward = key(&cache, &tracks.join("c.trk"));
         rewrite(&cache, |v| {
             v["identity"] = json!("another build");
-            v["files"][&surkit]["summary"]["grid_slots"] = json!(99);
+            v["files"][&kaward]["summary"]["grid_slots"] = json!(99);
         });
         assert_eq!(listing(&cars, &tracks, Some(&cache)), full);
         let value: Value = serde_json::from_slice(&fs::read(&cache).unwrap()).unwrap();

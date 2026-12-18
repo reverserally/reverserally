@@ -47,7 +47,7 @@ fn preview_batch_renders_both_generations_and_preserves_settings_and_files() {
         {"kind":"car","path":pack,"index":1,"model":"sd","size":128,"output":"sd.png"},
         {"kind":"car","path":pack,"index":1,"model":"hd","size":128,"output":"hd.png"},
         {"kind":"car","path":pack,"index":1,"model":"sd","primary_color":[255,0,0],"secondary_color":[0,255,255],"size":128,"output":"paint.png"},
-        {"kind":"track","path":assets().join("../fixtures/oval.trk"),"size":128,"output":"gr1.png"},
+        {"kind":"track","path":assets().join("tracks/RR/kaward.trk"),"size":128,"output":"gr1.png"},
         {"kind":"track","path":assets().join("tracks/RR/Aragon.track"),"view":"map","size":128,"output":"gr2.png"}
     ]});
     let mut compiler = boon::Compiler::new();
@@ -670,7 +670,7 @@ fn preview_reads_the_saved_palette_without_migrating_or_falling_back() {
     let original = serde_json::to_vec(&config).unwrap();
     fs::write(&settings, &original).unwrap();
     let manifest = dir.0.join("previews.json");
-    let item = json!({"kind":"track","path":assets().join("../fixtures/oval.trk"),"size":64,"output":"preview.png"});
+    let item = json!({"kind":"track","path":assets().join("tracks/RR/kaward.trk"),"size":64,"output":"preview.png"});
     fs::write(&manifest, json!({"schema":1,"items":[item]}).to_string()).unwrap();
     let export = || {
         Command::new(env!("CARGO_BIN_EXE_reverserally-game"))
@@ -699,10 +699,10 @@ fn preview_reads_the_saved_palette_without_migrating_or_falling_back() {
 fn camera_previews_share_a_renderer_without_reusing_the_previous_scene() {
     let dir = Scratch::new();
     let path = dir.0.join("manifest.json");
-    let gr1 = assets().join("../fixtures/oval.trk");
+    let gr1 = assets().join("tracks/RR/kaward.trk");
     let gr2 = assets().join("tracks/RR/Aragon.track");
     let batch = json!({"schema":1,"items":[
-        {"kind":"track","path":gr1,"view":"camera","size":256,"output":"surkit.png"},
+        {"kind":"track","path":gr1,"view":"camera","size":256,"output":"kaward.png"},
         {"kind":"track","path":gr2,"view":"camera","size":256,"output":"aragon.png"},
         {"kind":"track","path":gr2,"view":"map","size":256,"output":"map.png"},
         {"kind":"track","path":gr1,"view":"camera","size":128,"output":"small.png"}
@@ -751,9 +751,9 @@ fn camera_previews_share_a_renderer_without_reusing_the_previous_scene() {
         );
         png
     };
-    let surkit = camera("surkit.png", (256, 144));
+    let kaward = camera("kaward.png", (256, 144));
     let aragon = camera("aragon.png", (256, 144));
-    assert_ne!(aragon, surkit);
+    assert_ne!(aragon, kaward);
     assert!(read("map.png", (256, 256)).pixels().all(|p| p[3] == 255));
     camera("small.png", (128, 72));
 }

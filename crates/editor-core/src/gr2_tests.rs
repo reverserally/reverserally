@@ -76,7 +76,7 @@ fn force_object_style_overrides_only_gr2_tracks_without_rewriting_assets() {
             assert_eq!(primitives(&forced), *authored_primitives);
         }
     }
-    let original = include_bytes!("../../../fixtures/oval.trk");
+    let original = include_bytes!("../../../assets/tracks/RR/kaward.trk");
     let expected = Track::decode(original).unwrap().decoded_value();
     for style in [Style::Off, Style::Gr1, Style::Gr2] {
         assert_eq!(
@@ -182,7 +182,7 @@ fn gr1_object_mode_keeps_styles_and_complete_world_through_restore_and_regenerat
 #[test]
 fn gr1_single_car_uses_the_same_interpolated_material_physics_as_a_field() {
     use crate::physics::step;
-    let track = Track::decode(include_bytes!("../../../fixtures/oval.trk")).unwrap();
+    let track = Track::decode(include_bytes!("../../../assets/tracks/RR/kaward.trk")).unwrap();
     let roster: Vec<_> = crate::physics::world::IDS[..4]
         .iter()
         .map(|&id| {
@@ -294,7 +294,8 @@ fn camera_height_survives_gr2_decode_and_normalized_metadata() {
         assert_eq!(track.raw, bytes);
     }
     let gr1 =
-        std::fs::read(std::path::Path::new(env!("GAME_ROOT")).join("fixtures/oval.trk")).unwrap();
+        std::fs::read(std::path::Path::new(env!("GAME_ROOT")).join("assets/tracks/RR/kaward.trk"))
+            .unwrap();
     let track = Track::decode(&gr1).unwrap();
     assert_eq!(track.camera_height, 100);
     assert_eq!(track.decoded_value()["camera_height"], 100);
@@ -910,7 +911,7 @@ fn sessions_select_ai_from_track_format_and_preserve_it_on_continuation() {
     let start = racing_section_start(&bytes);
     let gr2 = root.join("native.TRACK");
     fs::write(&gr2, &bytes).unwrap();
-    let gr1 = assets.join("../fixtures/oval.trk");
+    let gr1 = assets.join("tracks/RR/kaward.trk");
     let roster = root.join("roster.json");
     fs::write(
         &roster,

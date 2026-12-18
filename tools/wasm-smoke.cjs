@@ -59,7 +59,7 @@ async function checkSetupLayout(page, root) {
  await page.locator('#room-cancel').click();
  await page.locator('#leave-lobby').click();
  await page.getByRole('button',{name:'Race',exact:true}).click();
- await page.locator('#setup .track-buttons button').nth(1).click();
+ await page.locator('#setup [aria-label="Aragon"]').click();
  await page.getByRole('button',{name:'Choose driver 2 car',exact:true}).click();
  await page.locator('#pick-pack').selectOption({label:'ReverseRally'});
  await page.locator('#pick-cars').selectOption({label:'Pip'});

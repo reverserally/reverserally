@@ -7,10 +7,12 @@ ReverseRally is an independent project. GeneRally and its original materials bel
 | `ReverseRally.car`, including the SD and HD bodies, the ReverseRally palette, RR sounds and their editable artwork | ReverseRally contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit ReverseRally contributors, link the license and indicate changes. [Source files](https://github.com/reverserally/reverserally/tree/main/assets) |
 | Application icon | ReverseRally contributors, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Aeon Cars, Aeon Battle, Aeon Rally Cars | [Aeon](https://forum.generally-racers.com/viewtopic.php?p=112340#p112340), included by permission |
+| Advance Series (20 track layouts) | [Aeon](http://aeon.atspace.com/GeneRally/) allows use of these tracks with credit |
 | Al-Mahayda-RR | Crowella, included by permission |
 | Aragon, Cadwell Park, Mandalika, Sokol and Termas | Jeffrey, included by permission |
+| Kaward circuit (`kaward.trk`) | Kaward, included by permission |
 
-The community contributors granted permission to include their files in ReverseRally. Ask the authors about other uses. The [track credits](assets/tracks/RR/README.md) link the original submissions.
+The [track credits](assets/tracks/RR/README.md) link the original sources. For community files marked “included by permission”, ask the authors about uses outside ReverseRally.
 
 ## Components
 

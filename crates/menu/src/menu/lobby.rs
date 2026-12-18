@@ -1694,7 +1694,7 @@ pub fn fixture_with(cars: usize) -> (Args, Setup) {
     // The manifest uses bundled cars, so admission must search that same
     // fixture regardless of the developer's configured external asset root.
     args.cars_dir = root.join("assets/cars");
-    args.track = Some(root.join("fixtures/oval.trk"));
+    args.track = Some(root.join("assets/tracks/RR/kaward.trk"));
     args.laps = Some(6);
     let setup = manifest(&args, 1).unwrap();
     fs::remove_file(args.roster.as_ref().unwrap()).unwrap();

@@ -24,7 +24,8 @@ mod bollards_tests {
         world::{Participant, World},
     };
     fn world(count: usize) -> World {
-        let mut track = Track::decode(include_bytes!("../../../fixtures/oval.trk")).unwrap();
+        let mut track =
+            Track::decode(include_bytes!("../../../assets/tracks/RR/kaward.trk")).unwrap();
         track.heights.fill(0);
         track.land.fill(1);
         let car = car::decode_pack(include_bytes!("../../../assets/cars/RR/ReverseRally.car"))
@@ -161,7 +162,7 @@ mod pits_tests {
     use crate::physics::{records::Vehicle, world::Settings};
     use serde_json::Value;
     pub(crate) fn world(count: usize) -> World {
-        let track = Track::decode(include_bytes!("../../../fixtures/oval.trk")).unwrap();
+        let track = Track::decode(include_bytes!("../../../assets/tracks/RR/kaward.trk")).unwrap();
         let car = car::decode_pack(include_bytes!("../../../assets/cars/RR/ReverseRally.car"))
             .unwrap()
             .remove(0);
@@ -463,7 +464,7 @@ mod tyres_tests {
         world::{Participant, Settings, World},
     };
     pub(crate) fn world(count: usize) -> World {
-        let track = Track::decode(include_bytes!("../../../fixtures/oval.trk")).unwrap();
+        let track = Track::decode(include_bytes!("../../../assets/tracks/RR/kaward.trk")).unwrap();
         let car = car::decode_pack(include_bytes!("../../../assets/cars/RR/ReverseRally.car"))
             .unwrap()
             .remove(0);
@@ -594,7 +595,7 @@ mod spatial_tests {
         use crate::{recording::Schema, session::Session};
         use serde_json::{Value, json};
         let root = Path::new(env!("GAME_ROOT"));
-        let mut options = json!({"track":root.join("fixtures/oval.trk"),"car":root.join("assets/cars/RR/ReverseRally.car"),"car_name":"Marshal","palette":root.join("assets/palettes/RR/ReverseRally.pal"),"no_scenery":true,"benchmark_cars":24,"benchmark_skill":100});
+        let mut options = json!({"track":root.join("assets/tracks/RR/kaward.trk"),"car":root.join("assets/cars/RR/ReverseRally.car"),"car_name":"Marshal","palette":root.join("assets/palettes/RR/ReverseRally.pal"),"no_scenery":true,"benchmark_cars":24,"benchmark_skill":100});
         let settings = crate::settings::GameSettings::default();
         options["benchmark_consumables"] = json!(settings.consumables);
         options["benchmark_recovery"] = json!(settings.game.recovery);

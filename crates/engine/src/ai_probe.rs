@@ -839,8 +839,9 @@ mod tests {
     }
 
     #[test]
-    fn marshal_laps_oval_at_every_skill_and_slower_skills_are_slower() {
-        let track = Track::decode(include_bytes!("../../../fixtures/oval.trk")).unwrap();
+    fn marshal_laps_derryring_at_every_skill_and_slower_skills_are_slower() {
+        let track =
+            Track::decode(include_bytes!("../../../assets/tracks/RR/DerryringOvl.trk")).unwrap();
         let car = crate::assets::car::decode_pack(include_bytes!(
             "../../../assets/cars/RR/ReverseRally.car"
         ))
@@ -866,7 +867,7 @@ mod tests {
                 run.pace(slot).unwrap().0
             })
             .collect();
-        println!("PROBE surkit ticks={} pace={pace:?}", run.ticks);
+        println!("PROBE DerryringOvl ticks={} pace={pace:?}", run.ticks);
         // Up to 100 every step is clearly faster; above it nothing is assumed.
         let hundred = SKILLS.iter().position(|skill| *skill == 100).unwrap();
         assert!(
@@ -889,7 +890,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn probes_are_stored_once_per_course_and_car_and_measure_the_response() {
-        let track = Track::decode(include_bytes!("../../../fixtures/oval.trk")).unwrap();
+        let track = Track::decode(include_bytes!("../../../assets/tracks/RR/kaward.trk")).unwrap();
         let car = crate::assets::car::decode_pack(include_bytes!(
             "../../../assets/cars/RR/ReverseRally.car"
         ))
@@ -904,7 +905,7 @@ mod tests {
         let probe = |car_sha256: &str, model: &str, can_wet: bool| {
             ensure(
                 &database,
-                "Oval",
+                "kaward",
                 crate::release::Version::parse(model).unwrap(),
                 Request {
                     track: &track,
@@ -952,7 +953,7 @@ mod tests {
         let at = |skill| crate::physics::skill_trim::interpolate(&resolution.response, skill);
         assert_eq!(
             (resolution.reference, at(55), at(100), at(130)),
-            (Some(1013), 760, 0, -464)
+            (Some(1354), 901, 0, -687)
         );
         assert!(at(0) > at(20) && at(200) < at(130), "{resolution:?}");
         let [Some(tyre), None] = resolution.exponents else {
@@ -979,7 +980,7 @@ mod tests {
             panic!("{resolution:?}");
         };
         assert!((200..=900).contains(&water), "{water}");
-        assert_eq!(resolution.reference, Some(1013));
+        assert_eq!(resolution.reference, Some(1354));
         // Another car is a different response.
         assert!(probe("other car", "0.5.0", false));
         let sessions: u32 = rusqlite::Connection::open(&database)
@@ -1011,7 +1012,10 @@ mod tests {
         .find(|car| car.name.trim() == "Marshal")
         .unwrap();
         for (name, bytes) in [
-            ("Oval", &include_bytes!("../../../fixtures/oval.trk")[..]),
+            (
+                "kaward",
+                &include_bytes!("../../../assets/tracks/RR/kaward.trk")[..],
+            ),
             (
                 "Aragon",
                 &include_bytes!("../../../assets/tracks/RR/Aragon.track")[..],

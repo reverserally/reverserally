@@ -3649,8 +3649,8 @@ mod preview_move_tests {
         let data = std::env::temp_dir().join(reverserally_engine::profiles::new_id());
         let mut e = Editor::new(None, data.clone(), None);
         e.car_dirs = vec![root.join("assets/cars/RR")];
-        let bytes = std::fs::read(root.join("fixtures/oval.trk")).unwrap();
-        let imported = model::gr1::import(&bytes, "Surkit", &[], &Default::default()).unwrap();
+        let bytes = std::fs::read(root.join("assets/tracks/RR/kaward.trk")).unwrap();
+        let imported = model::gr1::import(&bytes, "kaward", &[], &Default::default()).unwrap();
         e.install_document(History::unsaved(imported.document.into()), None, Vec::new());
         e.calibration.list(&e.car_dirs, &e.data);
         while e.calibration.cars.is_none() {
@@ -3709,10 +3709,11 @@ mod preview_move_tests {
     fn gr1_kept_as_trk_edits_the_file_in_its_own_format() {
         let directory = std::env::temp_dir().join(reverserally_engine::profiles::new_id());
         std::fs::create_dir(&directory).unwrap();
-        let source = directory.join("Surkit.trk");
-        let bytes =
-            std::fs::read(std::path::PathBuf::from(env!("GAME_ROOT")).join("fixtures/oval.trk"))
-                .unwrap();
+        let source = directory.join("kaward.trk");
+        let bytes = std::fs::read(
+            std::path::PathBuf::from(env!("GAME_ROOT")).join("assets/tracks/RR/kaward.trk"),
+        )
+        .unwrap();
         std::fs::write(&source, &bytes).unwrap();
         let mut e = Editor::new(None, PathBuf::new(), None);
         e.load(source.clone());
@@ -3727,6 +3728,7 @@ mod preview_move_tests {
         assert!(document.is_gr1() && !e.dirty());
         assert_eq!(e.path, Some(std::fs::canonicalize(&source).unwrap()));
         assert_eq!(e.disk, bytes);
+        let limiters = document.count(Layer::Limiters);
         let kinds = placeable_kinds(document.objects());
         assert!(!kinds.contains(&33) && kinds.contains(&model::trk::PIT_CREW));
         assert!(
@@ -3742,7 +3744,7 @@ mod preview_move_tests {
         let document = &e.history.as_ref().unwrap().document;
         let node = document.record(Layer::Racing, document.count(Layer::Racing) - 1);
         assert_eq!(node.values.len(), 2);
-        assert_eq!(document.count(Layer::Limiters), 3);
+        assert_eq!(document.count(Layer::Limiters), limiters + 1);
         assert!(e.dirty());
         e.save_to(source.with_extension(""));
         finish_file_job(&mut e);
@@ -3752,7 +3754,7 @@ mod preview_move_tests {
         assert_eq!(e.disk, saved);
         let track = reverserally_engine::assets::track::Track::decode(&saved).unwrap();
         assert_eq!(track.version, 0x120);
-        assert_eq!(track.limiters.len(), 3);
+        assert_eq!(track.limiters.len(), limiters + 1);
         assert!(track.records().slots.iter().all(Option::is_none));
         std::fs::remove_dir_all(directory).unwrap();
     }
@@ -3767,7 +3769,8 @@ mod preview_move_tests {
         let mut e = Editor::new(None, PathBuf::new(), None);
         let before = Document::create(&model::NewTrack::default()).unwrap();
         e.install_document(History::unsaved(before.clone()), None, Vec::new());
-        let source = std::path::PathBuf::from(env!("GAME_ROOT")).join("fixtures/oval.trk");
+        let source =
+            std::path::PathBuf::from(env!("GAME_ROOT")).join("assets/tracks/RR/kaward.trk");
         e.load(source.clone());
         finish_file_job(&mut e);
         assert!(e.gr1_import.is_some());

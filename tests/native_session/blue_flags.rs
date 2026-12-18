@@ -12,7 +12,7 @@ fn session(fixture: &Fixture, extra: Value) -> anyhow::Result<Session> {
         {"car":root.join("cars/RR/ReverseRally.car"),"car_index":0,"controller":"human","input_slot":1,"name":"Backmarker"}
     ])).unwrap()).unwrap();
     let mut options = json!({"roster":roster,
-        "track":root.join("../fixtures/oval.trk"),"palette":root.join("palettes/RR/ReverseRally.pal"),
+        "track":root.join("tracks/RR/kaward.trk"),"palette":root.join("palettes/RR/ReverseRally.pal"),
         "settings_file":fixture.0.join("settings.json"),"laps":5,"no_scenery":true,"seed":216});
     for (key, value) in extra.as_object().unwrap() {
         if value.is_null() {

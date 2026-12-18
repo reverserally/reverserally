@@ -1883,7 +1883,8 @@ mod tests {
 
     #[test]
     fn start_conditions_set_damage_fuel_tyres_and_derived_mass_before_the_first_tick() {
-        let track = Track::decode(include_bytes!("../../../../fixtures/oval.trk")).unwrap();
+        let track =
+            Track::decode(include_bytes!("../../../../assets/tracks/RR/kaward.trk")).unwrap();
         let car = crate::assets::car::decode_pack(include_bytes!(
             "../../../../assets/cars/RR/ReverseRally.car"
         ))

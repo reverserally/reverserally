@@ -224,7 +224,7 @@ mod tests {
         std::fs::create_dir(&dir).unwrap();
         for (source, target) in [
             ("assets/cars/RR/ReverseRally.car", "car.car"),
-            ("fixtures/oval.trk", "track.trk"),
+            ("assets/tracks/RR/kaward.trk", "track.trk"),
             ("assets/palettes/RR/ReverseRally.pal", "palette.pal"),
         ] {
             std::fs::copy(root.join(source), dir.join(target)).unwrap();
@@ -279,7 +279,7 @@ mod tests {
     }
 
     #[test]
-    fn ai_input_bots_race_the_oval_at_competitive_pace() {
+    fn ai_input_bots_race_kaward_at_competitive_pace() {
         drive_race(false);
     }
 

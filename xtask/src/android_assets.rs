@@ -96,6 +96,7 @@ mod tests {
             "palettes/RR/rr-default.gpl",
             "tracks/RR/README.md",
             "tracks/RR/Sokol.track",
+            "terrain/prepared.rrmat",
             "sounds/RR/README.md",
             "sounds/RR/engine.wav",
         ];
@@ -107,7 +108,7 @@ mod tests {
             "cars/Optional.car",
             "tracks/Optional.trk",
             "tracks/[GR2]/Test.track",
-            "terrain/prepared.rrmat",
+            "terrain/prepared.rejected",
             "terrain-tools/windows/runner.exe",
         ]) {
             let path = root.join("assets").join(name);
