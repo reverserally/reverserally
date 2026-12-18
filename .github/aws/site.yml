@@ -112,6 +112,74 @@ Resources:
             CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
             ResponseHeadersPolicyId: !Ref BrowserGameHeaders
 
+  # Standard logging covers the entire distribution. Keep the fields minimal
+  # and retain only the aggregate counters beyond one day.
+  SiteRequests:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/vendedlogs/cloudfront/${AWS::StackName}"
+      RetentionInDays: 1
+
+  SiteLogSource:
+    Type: AWS::Logs::DeliverySource
+    Properties:
+      Name: !Sub "${AWS::StackName}-requests"
+      ResourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}"
+      LogType: ACCESS_LOGS
+
+  SiteLogDestination:
+    Type: AWS::Logs::DeliveryDestination
+    Properties:
+      Name: !Sub "${AWS::StackName}-requests"
+      DestinationResourceArn: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${SiteRequests}"
+      OutputFormat: json
+
+  SiteLogDelivery:
+    Type: AWS::Logs::Delivery
+    DependsOn: [SiteLogSource, WindowsFeedChecks, LinuxFeedChecks, PageViews]
+    Properties:
+      DeliverySourceName: !Sub "${AWS::StackName}-requests"
+      DeliveryDestinationArn: !GetAtt SiteLogDestination.Arn
+      RecordFields: [cs-method, cs-uri-stem, sc-status]
+
+  PageViews:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref SiteRequests
+      FilterPattern: >-
+        { ($.['cs-method'] = "GET")
+        && (($.['cs-uri-stem'] = "/") || ($.['cs-uri-stem'] = "*.html"))
+        && (($.['sc-status'] = 2*) || ($.['sc-status'] = "304")) }
+      MetricTransformations:
+        - MetricNamespace: ReverseRally/Site
+          MetricName: PageViews
+          MetricValue: "1"
+          Unit: Count
+
+  WindowsFeedChecks:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref SiteRequests
+      FilterPattern: >-
+        { ($.['cs-method'] = "GET") && ($.['cs-uri-stem'] = "/updates/windows-x64.json") && ($.['sc-status'] = 2*) }
+      MetricTransformations:
+        - MetricNamespace: ReverseRally/Updates
+          MetricName: WindowsChecks
+          MetricValue: "1"
+          Unit: Count
+
+  LinuxFeedChecks:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref SiteRequests
+      FilterPattern: >-
+        { ($.['cs-method'] = "GET") && ($.['cs-uri-stem'] = "/updates/linux-x64.json") && ($.['sc-status'] = 2*) }
+      MetricTransformations:
+        - MetricNamespace: ReverseRally/Updates
+          MetricName: LinuxChecks
+          MetricValue: "1"
+          Unit: Count
+
   ReadSite:
     Type: AWS::S3::BucketPolicy
     Properties:
