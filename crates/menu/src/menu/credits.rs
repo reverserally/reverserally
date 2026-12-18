@@ -55,6 +55,12 @@ const SECTIONS: &[(&str, &[&[Span]])] = &[
                 Title("Termas"),
                 Plain("."),
             ],
+            &[
+                Name("Kaward"),
+                Plain(" (@kaward88) created "),
+                Title("Kaward circuit"),
+                Plain("."),
+            ],
         ],
     ),
 ];

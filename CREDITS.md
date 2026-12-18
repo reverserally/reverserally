@@ -9,6 +9,7 @@ ReverseRally is an independent project. GeneRally and its original materials bel
 | Aeon Cars, Aeon Battle, Aeon Rally Cars | [Aeon](https://forum.generally-racers.com/viewtopic.php?p=112340#p112340), included by permission |
 | Al-Mahayda-RR | Crowella, included by permission |
 | Aragon, Cadwell Park, Mandalika, Sokol and Termas | Jeffrey, included by permission |
+| Kaward circuit (`kaward.trk`) | Kaward, included by permission |
 
 The community contributors granted permission to include their files in ReverseRally. Ask the authors about other uses. The [track credits](assets/tracks/RR/README.md) link the original submissions.
 
