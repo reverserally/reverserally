@@ -97,6 +97,7 @@ test('only stable main can create a release or recover its own draft and feeds',
     { head: 'b'.repeat(40) }, { target: 'b'.repeat(40) }, { cargo: '1.0.0-dev' },
     { tag: 'v1.0.0-rc.1' }, { tag: 'v01.0.0' }, { releases: [published] },
     { releases: [{ ...draft, target_commitish: 'other' }] },
+    { target: sha, releases: [{ ...draft, target_commitish: 'b'.repeat(40) }] },
     { releases: [{ ...draft, prerelease: true }] }, { releases: [draft, draft] },
     { releases: [{ tag_name: 'v1.10.0' }] },
   ]) assert.throws(() => checkRelease({ ...current, ...change }));
@@ -112,8 +113,17 @@ test('feed recovery verifies the public ZIP, platform, source and permanent URL'
   const platform = 'linux-x64';
   const url = 'https://github.com/' + repo + '/releases/download/v1.0.0/reverserally-v1.0.0-linux-x64.zip';
   const envelope = feed({ ...keys, tag, sha, platform, url, archive: file, notes: 'Play' });
-  const expected = { platform, tag, repo, sha, archive, publicKey: keys.publicKey, envelope };
-  verify(expected);
+  const zip = path.basename(url);
+  const hash = crypto.createHash('sha256').update(archive).digest('hex');
+  const checksum = `${hash}  ${zip}\n`;
+  const expected = { platform, tag, repo, sha, archive, publicKey: keys.publicKey, envelope, checksum };
+  for (const entry of [checksum, `${hash} *${zip}\n`, `${hash} *${zip}\r\n`]) {
+    verify({ ...expected, checksum: entry });
+  }
+  for (const entry of [
+    '', checksum + checksum, checksum + '\n', `${hash}  other.zip\n`, `${hash} *./${zip}\n`,
+    `${'0'.repeat(64)}  ${zip}\n`, `${hash} ?${zip}\n`, `${hash} ${zip}\n`,
+  ]) assert.throws(() => verify({ ...expected, checksum: entry }), /single matching SHA-256/);
   for (const change of [
     { sha: 'b'.repeat(40) }, { publicKey: signingKeys().publicKey }, { tag: 'v1.0.1' },
     { platform: 'windows-x64' }, { repo: 'other/repo' }, { envelope: envelope.replace('Play', 'Fake') },

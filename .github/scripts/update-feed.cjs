@@ -8,6 +8,7 @@
 'use strict';
 const crypto = require('node:crypto');
 const fs = require('node:fs');
+const path = require('node:path');
 
 const PLATFORMS = new Set(['windows-x64', 'linux-x64']);
 // Games refuse larger feeds; keep room for the signature envelope.
@@ -55,7 +56,15 @@ function trimNotes(text) {
   return notes;
 }
 
-function feed({ tag, sha, platform, url, archive, notes, privateKey, publicKey }) {
+function verifyChecksum(checksum, sha256, zip) {
+  // sha256sum uses a space for text mode and '*' for binary mode on Windows.
+  const entry = checksum.replace(/\r?\n$/, '');
+  if (entry !== `${sha256}  ${zip}` && entry !== `${sha256} *${zip}`) {
+    throw new Error(`Expected a single matching SHA-256 entry for ${zip}`);
+  }
+}
+
+function feed({ tag, sha, platform, url, archive, checksum, notes, privateKey, publicKey }) {
   const version = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(tag ?? '')?.[1];
   if (!version) throw new Error('Expected a vMAJOR.MINOR.PATCH tag.');
   if (!/^[0-9a-f]{40}$/.test(sha ?? '')) throw new Error('Expected a full commit SHA.');
@@ -73,6 +82,7 @@ function feed({ tag, sha, platform, url, archive, notes, privateKey, publicKey }
     throw new Error('The signing key does not match resources/update-feed.pub, which games trust.');
   }
   const { bytes, sha256 } = sha256File(archive);
+  if (checksum !== undefined) verifyChecksum(checksum, sha256, path.basename(archive));
   const signed = JSON.stringify({
     schema: 1, platform, version, commit: sha, url: parsed.href, bytes, sha256,
     notes: trimNotes(notes),
@@ -90,7 +100,7 @@ function main(argv, env) {
     const name = argv[i];
     if (name === '--help') {
       console.log('node update-feed.cjs --tag TAG --sha SHA --platform PLATFORM --url URL '
-        + '--archive ZIP --notes FILE --public-key PEM --out NEW_FILE\n'
+        + '--archive ZIP [--checksum SHA256_FILE] --notes FILE --public-key PEM --out NEW_FILE\n'
         + 'Reads the Ed25519 PKCS#8 private key from UPDATE_FEED_SIGNING_KEY.');
       return;
     }
@@ -106,13 +116,14 @@ function main(argv, env) {
   const text = feed({
     tag: options.tag, sha: options.sha, platform: options.platform, url: options.url,
     archive: options.archive, notes: fs.readFileSync(options.notes, 'utf8'),
+    checksum: options.checksum === undefined ? undefined : fs.readFileSync(options.checksum, 'utf8'),
     privateKey: env.UPDATE_FEED_SIGNING_KEY,
     publicKey: fs.readFileSync(options['public-key'], 'utf8'),
   });
   fs.writeFileSync(options.out, text, { flag: 'wx' });
 }
 
-module.exports = { feed, trimNotes, MAX_NOTES };
+module.exports = { feed, trimNotes, MAX_NOTES, verifyChecksum };
 
 if (require.main === module) {
   try {

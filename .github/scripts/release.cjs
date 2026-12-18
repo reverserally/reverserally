@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
+const { verifyChecksum } = require('./update-feed.cjs');
 
 function version(tag) {
   assert.match(tag, /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
@@ -22,7 +23,7 @@ function checkRelease({ tag, sha, head, cargo, target, releases }) {
       assert.equal(state, 'new', 'Duplicate release');
       state = r.draft ? 'draft' : 'published';
       if (r.draft) {
-        assert(['main', sha].includes(r.target_commitish) || target === sha, 'Wrong draft target');
+        assert(['main', sha].includes(r.target_commitish), 'Wrong draft target');
       } else {
         assert.equal(target, sha, 'Published release has no matching tag');
       }
@@ -35,7 +36,7 @@ function checkRelease({ tag, sha, head, cargo, target, releases }) {
   return state;
 }
 
-function verify({ platform, tag, sha, repo, archive, envelope, publicKey }) {
+function verify({ platform, tag, sha, repo, archive, checksum, envelope, publicKey }) {
   const { signatures, signed } = JSON.parse(envelope);
   const bytes = Buffer.from(signed);
   const key = crypto.createPublicKey(publicKey);
@@ -47,10 +48,11 @@ function verify({ platform, tag, sha, repo, archive, envelope, publicKey }) {
   assert.equal(data.platform, platform);
   assert.equal(data.version, tag.slice(1));
   assert.equal(data.commit, sha);
-  assert.equal(data.url, 'https://github.com/' + repo + '/releases/download/' + tag +
-    '/reverserally-' + tag + '-' + platform + '.zip');
+  const zip = `reverserally-${tag}-${platform}.zip`;
+  assert.equal(data.url, `https://github.com/${repo}/releases/download/${tag}/${zip}`);
   assert.equal(data.bytes, archive.length);
   assert.equal(data.sha256, crypto.createHash('sha256').update(archive).digest('hex'));
+  verifyChecksum(checksum, data.sha256, zip);
 }
 
 module.exports = { checkRelease, verify };
@@ -72,10 +74,12 @@ if (require.main === module) {
   } else {
     assert.equal(process.argv[2], 'verify');
     const platform = process.argv[3];
+    const archive = `public/reverserally-${tag}-${platform}.zip`;
     verify({ platform, tag, sha, repo,
       publicKey: fs.readFileSync('resources/update-feed.pub', 'utf8'),
-      archive: fs.readFileSync('public/reverserally-' + tag + '-' + platform + '.zip'),
-      envelope: fs.readFileSync('public/' + platform + '.json', 'utf8'),
+      archive: fs.readFileSync(archive),
+      checksum: fs.readFileSync(archive + '.sha256', 'utf8'),
+      envelope: fs.readFileSync(`public/${platform}.json`, 'utf8'),
     });
   }
 }
