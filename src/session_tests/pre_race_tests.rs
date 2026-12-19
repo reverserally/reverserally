@@ -238,6 +238,8 @@ fn pre_race_weather_audio_and_camera_work_without_advancing_the_world() {
     world.resource_mut::<Flow>().phase = Phase::Briefing;
     world.resource_mut::<Rig>().settings.mode = crate::CameraMode::Follow;
     let initial = world.resource::<Rig>().settings;
+    // The fixture's 450-degree track camera starts at the upper tilt limit.
+    assert_eq!(initial.tilt, 90.);
     let window = world
         .query::<EntityRef>()
         .iter(&world)
@@ -255,14 +257,14 @@ fn pre_race_weather_audio_and_camera_work_without_advancing_the_world() {
         });
     world
         .resource_mut::<ButtonInput<KeyCode>>()
-        .press(KeyCode::KeyK);
+        .press(KeyCode::KeyJ);
     world
         .resource_mut::<ButtonInput<KeyCode>>()
         .press(KeyCode::KeyZ);
     schedule.run(&mut world);
     let changed = world.resource::<Rig>().settings;
     assert!(changed.span < initial.span);
-    assert!(changed.tilt > initial.tilt);
+    assert_eq!(changed.tilt, initial.tilt - 35. * 0.05);
     assert_ne!(changed.dynamic, initial.dynamic);
     world.resource_mut::<ButtonInput<KeyCode>>().reset_all();
     world

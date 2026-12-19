@@ -747,6 +747,12 @@ pub const CAMERA: &[Field] = &[
         "How much of the track the follow camera shows."
     ),
     field!(
+        "Match track camera",
+        "/camera/match_track_camera",
+        Kind::Boolean,
+        "Use the track's tilt and rotation. Changes to these angles last until you reset the camera or change tracks."
+    ),
+    field!(
         "Tilt",
         "/camera/tilt",
         Kind::Integer(15, 90, 1),
@@ -769,6 +775,12 @@ pub const CAMERA: &[Field] = &[
         "/camera/dynamic_pan",
         Kind::Boolean,
         "Look further ahead as speed rises."
+    ),
+    field!(
+        "Remember camera adjustments",
+        "/camera/remember_adjustments",
+        Kind::Boolean,
+        "Keep in-race changes to zoom, pan and manual angles for the next race. Turn off to start each race with your saved settings."
     ),
 ];
 pub const DATA_MODE: Field = field!(
@@ -1398,9 +1410,13 @@ impl Editor {
                 self.draft.sound.spatial
             }
             "/camera/default_preset" => self.draft.camera.mode == settings::CameraMode::Preset,
+            "/camera/tilt" | "/camera/rotation" => {
+                self.draft.camera.mode == settings::CameraMode::Follow
+                    && !self.draft.camera.match_track_camera
+            }
             "/camera/view_height"
-            | "/camera/tilt"
-            | "/camera/rotation"
+            | "/camera/match_track_camera"
+            | "/camera/remember_adjustments"
             | "/camera/dynamic_zoom"
             | "/camera/dynamic_pan" => self.draft.camera.mode == settings::CameraMode::Follow,
             "/data/custom_path" => self.draft.data.mode == paths::DataMode::Custom,

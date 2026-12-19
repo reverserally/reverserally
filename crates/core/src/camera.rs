@@ -9,6 +9,7 @@ use reverserally_visual::track_camera::TrackCameraFrame as _;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct Settings {
+    pub match_track_camera: bool,
     pub tilt: f32,
     pub rotation: f32,
     pub span: f32,
@@ -29,6 +30,32 @@ pub struct Chase {
 }
 
 impl Settings {
+    pub fn from_args(args: &crate::Args) -> Self {
+        Self {
+            match_track_camera: args.match_track_camera,
+            tilt: args.camera_tilt as f32,
+            span: args.view_height as f32,
+            dynamic: args.dynamic_zoom,
+            dynamic_pan: args.dynamic_pan,
+            rotation: args.camera_rotation as f32,
+            mode: args.camera_mode(),
+            default_preset: args.preferences.camera.default_preset,
+        }
+    }
+
+    pub fn follow_angles(&self, track: Option<TrackCamera>) -> (f32, f32) {
+        if self.match_track_camera
+            && let Some(track) = track
+        {
+            (
+                track.angle.rem_euclid(360.),
+                track.rotation.rem_euclid(360.),
+            )
+        } else {
+            (self.tilt, self.rotation)
+        }
+    }
+
     pub fn chase(&self) -> Chase {
         Chase {
             view_height: (self.span.round() as u32).clamp(6, 200),
@@ -165,9 +192,16 @@ pub struct CameraInput {
 
 impl Rig {
     pub fn update_preferences(&mut self, update: impl Fn(&mut Settings)) {
+        let previous = self.launch;
         update(&mut self.launch);
         update(&mut self.settings);
         update(&mut self.remembered);
+        if previous.match_track_camera != self.launch.match_track_camera
+            || (previous.tilt, previous.rotation) != (self.launch.tilt, self.launch.rotation)
+        {
+            (self.settings.tilt, self.settings.rotation) =
+                self.remembered.follow_angles(self.track);
+        }
         self.set_follow_available(self.follow_available);
     }
 
@@ -184,11 +218,16 @@ impl Rig {
     }
 
     pub fn new(settings: Settings, track: Option<TrackCamera>) -> Self {
+        let (tilt, rotation) = settings.follow_angles(track);
         Self {
             custom: None,
             presets: [None; 9],
             launch: settings,
-            settings,
+            settings: Settings {
+                tilt,
+                rotation,
+                ..settings
+            },
             remembered: settings,
             observed: settings,
             follow_available: true,
@@ -198,8 +237,8 @@ impl Rig {
             span: settings.span,
             route: None,
             dynamic_scale: 1.,
-            tilt: settings.tilt,
-            rotation: settings.rotation,
+            tilt,
+            rotation,
             pan: Vec2::ZERO,
             pan_velocity: Vec2::ZERO,
             pan_target: None,
@@ -211,7 +250,12 @@ impl Rig {
     /// have stopped moving, so a held key is saved once rather than every frame.
     /// Home's reset is a change like any other.
     pub fn settled_chase_change(&mut self) -> Option<Chase> {
-        let current = self.settings;
+        let mut current = self.settings;
+        // Track-relative adjustments stay local, even when saving a zoom change.
+        if current.match_track_camera && self.track.is_some() {
+            current.tilt = self.remembered.tilt;
+            current.rotation = self.remembered.rotation;
+        }
         let moving = (current.span, current.tilt, current.rotation)
             != (
                 self.observed.span,
@@ -260,6 +304,7 @@ impl Rig {
         let before = (self.settings, self.track_zoom);
         if hotkeys.just_pressed(keys, "camera_reset") {
             self.settings = self.launch;
+            (self.settings.tilt, self.settings.rotation) = self.launch.follow_angles(self.track);
             self.track_zoom = 1.;
             self.reset_pan();
             self.snap = true;
@@ -295,9 +340,11 @@ impl Rig {
             if self.settings.mode == CameraMode::Follow {
                 let direction = i32::from(hotkeys.pressed(keys, "tilt_up"))
                     - i32::from(hotkeys.pressed(keys, "tilt_down"));
-                self.settings.tilt = (self.settings.tilt
-                    + direction as f32 * 35. * dt.clamp(0., 0.1))
-                .clamp(15., 90.);
+                if direction != 0 {
+                    self.settings.tilt = (self.settings.tilt
+                        + direction as f32 * 35. * dt.clamp(0., 0.1))
+                    .clamp(15., 90.);
+                }
                 let turn = i32::from(hotkeys.pressed(keys, "rotate_right"))
                     - i32::from(hotkeys.pressed(keys, "rotate_left"));
                 let quarter_turn = i32::from(hotkeys.just_pressed(keys, "flight_turn_right"))
@@ -467,7 +514,8 @@ impl Rig {
         let forward = Quat::from_rotation_y(self.rotation.to_radians()) * Vec3::NEG_Z;
         let eye = target + (Vec3::Y * angle.sin() - forward * angle.cos()) * distance;
         (
-            Transform::from_translation(eye).looking_at(target, forward),
+            Transform::from_translation(eye)
+                .looking_at(target, Vec3::Y * angle.cos() + forward * angle.sin()),
             projection,
         )
     }
@@ -646,6 +694,7 @@ mod tests {
         };
         let mut r = Rig::new(
             Settings {
+                match_track_camera: true,
                 tilt: 57.,
                 span: 48.,
                 dynamic: true,
@@ -682,9 +731,93 @@ mod tests {
             first
         );
     }
+    #[test]
+    fn follow_matches_each_track_on_launch_and_when_cycling_without_copying_zoom() {
+        let settings = Settings {
+            span: 70.,
+            ..rig(false).settings
+        };
+        for (angle, rotation, framing) in [
+            (
+                52.,
+                -95.,
+                reverserally_visual::track_camera::Framing::Gr1 {
+                    corner_heights: [6.; 4],
+                },
+            ),
+            (
+                90.,
+                135.,
+                reverserally_visual::track_camera::Framing::Gr2 { center_height: 6. },
+            ),
+        ] {
+            let track = TrackCamera {
+                angle,
+                rotation,
+                zoom: 0.8,
+                height: 75,
+                size: 180.,
+                framing,
+            };
+            let target = Vec3::new(72., 8., -80.);
+            for mode in [CameraMode::Follow, CameraMode::Track] {
+                let mut r = Rig::new(Settings { mode, ..settings }, Some(track));
+                if mode == CameraMode::Track {
+                    let mut keys = ButtonInput::default();
+                    keys.press(KeyCode::KeyC);
+                    r.input(&keys, 0., 0.1, true);
+                }
+                let (pose, projection) = r.sample(target, Motion::default(), 1.6, 0.1);
+                let authored = track.frame(1.6, 1.).0;
+                assert!(pose.forward().distance(*authored.forward()) < 1e-5);
+                assert!(pose.right().distance(*authored.right()) < 1e-5);
+                assert!((pose.translation + pose.forward() * 140.).distance(target) < 1e-4);
+                assert_eq!(visible_span(projection), 70.);
+                assert_eq!(r.settled_chase_change(), None);
+            }
+        }
+    }
+
+    #[test]
+    fn matched_adjustments_reset_and_leave_manual_angles_intact_when_saving_zoom() {
+        let track = TrackCamera {
+            angle: 62.,
+            rotation: -30.,
+            zoom: 1.,
+            height: 100,
+            size: 180.,
+            framing: reverserally_visual::track_camera::Framing::Gr2 { center_height: 6. },
+        };
+        let manual = rig(false).settings;
+        let mut r = Rig::new(manual, Some(track));
+        let mut keys = ButtonInput::default();
+        keys.press(KeyCode::KeyG);
+        r.input(&keys, 0., 0.1, true);
+        assert_eq!(r.settings.rotation, 60.);
+        assert_eq!(r.rotation, 60.);
+        keys.reset_all();
+        keys.press(KeyCode::KeyH);
+        keys.press(KeyCode::KeyK);
+        r.input(&keys, 1., 0.1, true);
+        assert_eq!((r.settings.tilt, r.settings.rotation), (65.5, 54.));
+        assert_eq!(r.settled_chase_change(), None);
+        let saved = r.settled_chase_change().unwrap();
+        assert_eq!((saved.tilt, saved.rotation), (57, 0));
+        assert!(saved.view_height < manual.span as u32);
+        keys.reset_all();
+        keys.press(KeyCode::Home);
+        r.input(&keys, 0., 0.1, true);
+        assert_eq!((r.settings.tilt, r.settings.rotation), (62., 330.));
+        r.update_preferences(|s| s.match_track_camera = false);
+        assert_eq!((r.settings.tilt, r.settings.rotation), (57., 0.));
+        r.update_preferences(|s| s.match_track_camera = true);
+        assert_eq!((r.settings.tilt, r.settings.rotation), (62., 330.));
+    }
+
     fn rig(dynamic: bool) -> Rig {
         Rig::new(
             Settings {
+                match_track_camera: true,
                 tilt: 57.,
                 span: 48.,
                 dynamic,

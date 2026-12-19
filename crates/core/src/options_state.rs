@@ -279,6 +279,7 @@ pub fn apply_launch_option(
             args.camera = Some(config.camera.mode);
         }
         "/camera/view_height" => args.view_height = config.camera.view_height,
+        "/camera/match_track_camera" => args.match_track_camera = config.camera.match_track_camera,
         "/camera/tilt" => args.camera_tilt = config.camera.tilt,
         "/camera/rotation" => args.camera_rotation = config.camera.rotation,
         "/camera/dynamic_zoom" => args.dynamic_zoom = config.camera.dynamic_zoom,
@@ -764,7 +765,7 @@ impl Editor {
     }
     /// Saves chase framing changed during a race for the next one.
     pub fn remember_chase_camera(&mut self, chase: crate::camera::Chase) {
-        if !self.remembers_camera() {
+        if !self.saved.camera.remember_adjustments || !self.remembers_camera() {
             return;
         }
         self.remember_value("/camera/view_height", json!(chase.view_height));

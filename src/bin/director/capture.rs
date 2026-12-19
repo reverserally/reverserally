@@ -245,6 +245,7 @@ impl Shot {
         config.effects = serde_json::from_value(effects).context("Invalid shot effects")?;
         config.validate()?;
         args.view_height = config.camera.view_height;
+        args.match_track_camera = self.follow_tilt.is_none();
         args.camera_tilt = config.camera.tilt;
         if let Some(hd) = hd {
             config.graphics.hd_cars = hd;

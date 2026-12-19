@@ -427,6 +427,8 @@ fn fixed_preferences() -> Result<GameSettings> {
         .to_string()
         .into();
     preferences["stick_deadzone"] = 0.into();
+    preferences["camera"]["match_track_camera"] = false.into();
+    preferences["camera"]["remember_adjustments"] = true.into();
     let graphics = preferences["graphics"]
         .as_object_mut()
         .context("Missing benchmark graphics settings")?;

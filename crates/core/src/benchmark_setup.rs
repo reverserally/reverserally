@@ -107,6 +107,7 @@ impl Setup {
         settings.sound.volume = args.sound_volume;
         settings.camera.mode = args.camera_mode();
         settings.camera.view_height = args.view_height;
+        settings.camera.match_track_camera = args.match_track_camera;
         settings.camera.tilt = args.camera_tilt;
         settings.camera.rotation = args.camera_rotation;
         settings.camera.dynamic_zoom = args.dynamic_zoom;

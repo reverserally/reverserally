@@ -1985,7 +1985,7 @@ fn paint(
             &mut commands,
             row,
             field.name,
-            if TABS[editor.tab].0 == "Ghosts" {
+            if matches!(TABS[editor.tab].0, "Camera" | "Ghosts") {
                 350.
             } else if compact {
                 192.
@@ -3402,6 +3402,55 @@ mod tests {
                 .antialiasing,
             settings::Antialiasing::Fxaa
         );
+    }
+
+    #[test]
+    fn remember_camera_adjustments_controls_framing_but_not_mode_or_explicit_edits() {
+        use reverserally_core::camera::{Chase, Settings};
+
+        let fixture = Fixture::new();
+        let mut editor = fixture.editor();
+        select(&mut editor, "/camera/remember_adjustments");
+        assert!(!editor.row_visible(editor.row));
+        assert!(editor.saved.camera.remember_adjustments);
+        editor.set_value("/camera/mode", json!("follow")).unwrap();
+        assert!(editor.row_visible(editor.row));
+        editor.adjust(-1);
+        editor
+            .set_value("/camera/match_track_camera", json!(false))
+            .unwrap();
+        editor.set_value("/camera/view_height", json!(82)).unwrap();
+        editor.save_pending().unwrap();
+
+        let next_race = |editor: &Editor| Settings::from_args(editor.effective.as_ref().unwrap());
+        let baseline = next_race(&editor).chase();
+        assert_eq!(baseline.view_height, 82);
+        let adjusted = Chase {
+            view_height: 44,
+            tilt: 65,
+            rotation: 90,
+            dynamic_zoom: true,
+            dynamic_pan: true,
+        };
+        editor.remember_chase_camera(adjusted);
+        assert!(editor.remembered_updates.is_empty());
+        assert_eq!(next_race(&editor).chase(), baseline);
+        assert!(editor.remember_camera_mode(settings::CameraMode::Track));
+        editor.flush_window_state();
+        let stored = fixture.editor().saved.camera.clone();
+        assert_eq!(stored.mode, settings::CameraMode::Track);
+        assert_eq!(stored.view_height, 82);
+        assert!(!stored.remember_adjustments);
+
+        editor.set_value("/camera/mode", json!("follow")).unwrap();
+        editor
+            .set_value("/camera/remember_adjustments", json!(true))
+            .unwrap();
+        editor.save_pending().unwrap();
+        editor.remember_chase_camera(adjusted);
+        assert_eq!(next_race(&editor).chase(), adjusted);
+        editor.flush_window_state();
+        assert_eq!(fixture.editor().saved.camera.view_height, 44);
     }
 
     #[test]
