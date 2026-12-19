@@ -497,8 +497,10 @@ pub struct Args {
     #[arg(long, requires = "ui_script")]
     pub ui_report: Option<PathBuf>,
     /// Base vertical follow-camera span in world units; use 12 for close inspection.
-    #[arg(long, default_value_t = 48, value_parser = clap::value_parser!(u32).range(6..=200))]
+    #[arg(long, default_value_t = 70, value_parser = clap::value_parser!(u32).range(6..=200))]
     pub view_height: u32,
+    #[arg(skip = true)]
+    pub match_track_camera: bool,
     /// Follow-camera angle above ground (15 = low, 90 = top-down).
     #[arg(long, default_value_t = 57, value_parser = clap::value_parser!(u32).range(15..=90))]
     pub camera_tilt: u32,
@@ -892,6 +894,9 @@ impl Args {
         if !explicit("view_height") {
             self.view_height = config.camera.view_height;
         }
+        self.match_track_camera = config.camera.match_track_camera
+            && !explicit("camera_tilt")
+            && !explicit("camera_rotation");
         if !explicit("camera_tilt") {
             self.camera_tilt = config.camera.tilt;
         }
@@ -1084,6 +1089,7 @@ impl Args {
         self.camera_tilt = from.camera_tilt;
         self.camera_rotation = from.camera_rotation;
         self.view_height = from.view_height;
+        self.match_track_camera = from.match_track_camera;
         self.dynamic_zoom = from.dynamic_zoom;
         self.dynamic_pan = from.dynamic_pan;
         self.palette = from.palette.clone();
@@ -1624,7 +1630,7 @@ pub fn run_session_with(
         "directory":args.sounds_dir,"directories":args.sound_directories()
     });
     metadata["camera_launch"] = json!({"tilt":args.camera_tilt, "rotation":args.camera_rotation, "span":args.view_height,
-        "dynamic":args.dynamic_zoom, "dynamic_pan":args.dynamic_pan, "mode":args.camera_mode()});
+        "match_track_camera":args.match_track_camera, "dynamic":args.dynamic_zoom, "dynamic_pan":args.dynamic_pan, "mode":args.camera_mode()});
     if args.multiplayer_host() || args.test_drive {
         metadata["statistics_untracked"] = json!(true);
         metadata["lap_database_path"] = serde_json::Value::Null;

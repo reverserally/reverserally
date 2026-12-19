@@ -180,6 +180,7 @@ pub fn apply_options(
             "/camera/mode"
             | "/camera/default_preset"
             | "/camera/view_height"
+            | "/camera/match_track_camera"
             | "/camera/tilt"
             | "/camera/rotation"
             | "/camera/dynamic_zoom"
@@ -192,6 +193,9 @@ pub fn apply_options(
                             settings.default_preset = args.preferences.camera.default_preset
                         }
                         "/camera/view_height" => settings.span = args.view_height as f32,
+                        "/camera/match_track_camera" => {
+                            settings.match_track_camera = args.match_track_camera
+                        }
                         "/camera/tilt" => settings.tilt = args.camera_tilt as f32,
                         "/camera/rotation" => settings.rotation = args.camera_rotation as f32,
                         "/camera/dynamic_zoom" => settings.dynamic = args.dynamic_zoom,

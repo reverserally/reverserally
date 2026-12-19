@@ -214,15 +214,7 @@ pub fn run(
         Config {
             fps: args.render_fps,
             fps_display: args.preferences.graphics.show_fps,
-            camera_settings: Settings {
-                tilt: args.camera_tilt as f32,
-                span: args.view_height as f32,
-                dynamic: args.dynamic_zoom,
-                dynamic_pan: args.dynamic_pan,
-                rotation: args.camera_rotation as f32,
-                mode: args.camera_mode(),
-                default_preset: args.preferences.camera.default_preset,
-            },
+            camera_settings: Settings::from_args(args),
             screenshots: args.screenshot_shots(),
             graphics: args.graphics_settings(),
             effects: args.preferences.effects.clone(),
@@ -299,15 +291,7 @@ pub fn prepare_presentation(
         Config {
             fps: args.render_fps,
             fps_display: args.preferences.graphics.show_fps,
-            camera_settings: Settings {
-                tilt: args.camera_tilt as f32,
-                span: args.view_height as f32,
-                dynamic: args.dynamic_zoom,
-                dynamic_pan: args.dynamic_pan,
-                rotation: args.camera_rotation as f32,
-                mode: args.camera_mode(),
-                default_preset: args.preferences.camera.default_preset,
-            },
+            camera_settings: Settings::from_args(args),
             screenshots: args.screenshot_shots(),
             graphics: args.graphics_settings(),
             effects: args.preferences.effects.clone(),

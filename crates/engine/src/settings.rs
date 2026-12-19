@@ -621,6 +621,7 @@ pub struct Camera {
     pub mode: CameraMode,
     pub default_preset: u32,
     pub view_height: u32,
+    pub match_track_camera: bool,
     pub tilt: u32,
     pub rotation: u32,
     pub dynamic_zoom: bool,
@@ -631,7 +632,8 @@ impl Default for Camera {
         Self {
             mode: CameraMode::Track,
             default_preset: 1,
-            view_height: 48,
+            view_height: 70,
+            match_track_camera: true,
             tilt: 57,
             rotation: 0,
             dynamic_zoom: false,
@@ -1153,6 +1155,7 @@ mod player_row_tests {
         expected["graphics"]["boundary_wall"] = json!(true);
         expected["graphics"]["skybox"] = json!("classic");
         expected["stick_deadzone"] = json!(0);
+        expected["camera"]["match_track_camera"] = json!(true);
         expected["sound"]["ambience_volume"] = json!(70);
         expected["sound"]["passby_volume"] = json!(100);
         expected["consumables"]["terminal_damage"] = json!(false);
@@ -1197,6 +1200,7 @@ mod player_row_tests {
         expected["graphics"]["car_shadow_mode"] = json!("full");
         expected["graphics"]["skybox"] = json!("classic");
         expected["stick_deadzone"] = json!(0);
+        expected["camera"]["match_track_camera"] = json!(true);
         expected["graphics"]["looks"] = json!(super::VisualEffects::default());
         expected["graphics"]["scene_resolution"] = json!(0);
         expected["game"]["extended_grid_wave_time"] = json!("auto");
@@ -1208,6 +1212,7 @@ mod player_row_tests {
         assert!(!settings.consumables.terminal_damage);
         // A development build reruns the step and keeps the choices.
         let mut chosen = upgraded;
+        chosen["camera"]["match_track_camera"] = json!(false);
         chosen["game"]["driver_form"] = json!("results");
         chosen["effects"]["show_ai_skills"] = json!(true);
         chosen["consumables"]["terminal_damage"] = json!(true);
@@ -1805,6 +1810,12 @@ pub const FORMAT: crate::data_migration::Format = crate::data_migration::Format 
         (crate::release::Release::new(0, 6, 5), upgrade_0_6_5),
         (crate::release::Release::new(1, 0, 1), |document| {
             document.entry("stick_deadzone").or_insert(0.into());
+            document
+                .get_mut("camera")
+                .and_then(Value::as_object_mut)
+                .context("Settings camera must be an object")?
+                .entry("match_track_camera")
+                .or_insert(true.into());
             Ok(())
         }),
     ],

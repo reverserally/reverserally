@@ -909,7 +909,8 @@ mod tests {
         ]);
         assert_eq!(benchmark.start_index, None);
         assert!(
-            defaults.camera_rotation == 77
+            defaults.match_track_camera
+                && defaults.camera_rotation == 77
                 && defaults.dynamic_pan
                 && defaults.dynamic_zoom
                 && !defaults.no_scenery
@@ -958,6 +959,7 @@ mod tests {
         assert_eq!(overridden.start_index, Some(0));
         assert_eq!(overridden.camera_mode(), CameraMode::Custom);
         assert_eq!(overridden.camera_rotation, 270);
+        assert!(!overridden.match_track_camera);
         assert!(
             !overridden.dynamic_pan
                 && !overridden.dynamic_zoom

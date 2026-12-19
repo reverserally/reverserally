@@ -48,6 +48,7 @@ fn edits_to_different_sections_persist_together_and_leave_other_fields_alone() {
         ("/sound/pack", json!("../assets/sounds/custom")),
         ("/sound/distance_falloff", json!(175)),
         ("/camera/mode", json!("follow")),
+        ("/camera/match_track_camera", json!(false)),
         ("/camera/dynamic_pan", json!(true)),
         ("/camera/rotation", json!(359)),
         ("/effects/smoke_dust_style", json!("classic")),

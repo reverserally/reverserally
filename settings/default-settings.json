@@ -90,7 +90,8 @@
   "camera": {
     "mode": "track",
     "default_preset": 1,
-    "view_height": 48,
+    "view_height": 70,
+    "match_track_camera": true,
     "tilt": 57,
     "rotation": 0,
     "dynamic_zoom": false,

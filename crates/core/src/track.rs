@@ -978,7 +978,7 @@ pub fn prepare_track(
         if graphics.outside_world {
             let views = crate::surroundings::views(
                 asset,
-                Some((args.camera_tilt as f32, args.camera_rotation as f32)),
+                Some(crate::camera::Settings::from_args(args).follow_angles(Some(asset.camera()))),
             );
             let prepared = crate::surroundings::prepare(asset, &graphics, &views)?;
             bevy::prelude::info!("Outside world: {}", prepared.report);
@@ -1387,6 +1387,7 @@ mod tests {
                 let (base, _) = neutral.frame(aspect, 1.);
                 let mut rig = crate::camera::Rig::new(
                     crate::camera::Settings {
+                        match_track_camera: true,
                         tilt: 57.,
                         span: 48.,
                         dynamic: false,
