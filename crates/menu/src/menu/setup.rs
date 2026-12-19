@@ -1927,19 +1927,26 @@ pub fn draw(commands: &mut Commands, root: Entity, menu: &mut Menu) {
         v.control("Back", [35., 715., 140., 38.], Some(Action::Back));
     }
     if menu.screen == Screen::Race {
-        if season_editor::race_setups::available(menu) {
+        let start_width = if season_editor::race_setups::available(menu) {
             use season_editor::race_setups::Edit;
+            // Keep the left column free for both lines of track details.
+            // Leave room for "Start series · 1024" on the right.
+            let width = 72.;
+            let step = width + 10.;
             v.control(
                 "Save",
-                [190., 715., 110., 38.],
+                [RIGHT_X, 715., width, 38.],
                 Some(Action::RaceSetups(Edit::Open(true))),
             );
             v.control(
                 "Load",
-                [315., 715., 110., 38.],
+                [RIGHT_X + step, 715., width, 38.],
                 Some(Action::RaceSetups(Edit::Open(false))),
             );
-        }
+            RIGHT_WIDTH - 2. * step
+        } else {
+            290.
+        };
         let season = menu.modals.season_races.is_some();
         let start_label = if !season && menu.allows_series() && menu.selected_tracks.len() > 1 {
             format!("Start series · {}", menu.selected_tracks.len())
@@ -1960,7 +1967,7 @@ pub fn draw(commands: &mut Commands, root: Entity, menu: &mut Menu) {
             } else {
                 &start_label
             },
-            [715. + right_shift, 715., 290., 38.],
+            [RIGHT_X + RIGHT_WIDTH - start_width, 715., start_width, 38.],
             menu.valid_setup().then_some(if menu.lobby.is_some() {
                 Action::LobbyApply
             } else if menu.setup_mode == Mode::Multiplayer {
@@ -2152,10 +2159,15 @@ fn race_picker(v: &mut View<'_, '_, '_>, menu: &Menu) {
         RaceTab::CarsTracks => cars_tracks(v, menu),
         RaceTab::Settings => race_settings(v, menu),
     }
-    if menu.roster.len() > menu.driver_limit() {
+    if menu.setup_component.tab() != RaceTab::CarsTracks && menu.roster.len() > menu.driver_limit()
+    {
         v.text(
-            "Reduce drivers or enable extended grid.",
-            435.,
+            if menu.setup_mode == Mode::Multiplayer {
+                "Remove drivers to fit the lobby."
+            } else {
+                "Reduce drivers or enable extended grid."
+            },
+            190.,
             728.,
             14.,
             RED,
@@ -2324,13 +2336,20 @@ fn tracks_and_drivers(v: &mut View<'_, '_, '_>, menu: &Menu) {
     let skill_x = consistency_x - RATING_GAP - skill_width;
     let car_x = RIGHT_X + 60.;
     let picker_x = car_x + 34.;
-    v.text(
-        format!("Drivers ({}/{})", menu.roster.len(), menu.driver_limit()),
-        RIGHT_X,
-        85.,
-        20.,
-        BLUE,
-    );
+    let drivers = menu.roster.len();
+    let limit = menu.driver_limit();
+    let heading = format!("Drivers ({drivers}/{limit})");
+    if drivers > limit {
+        v.text(
+            format!("{heading} · Remove {}", drivers - limit),
+            RIGHT_X,
+            85.,
+            16.,
+            RED,
+        );
+    } else {
+        v.text(heading, RIGHT_X, 85., 20., BLUE);
+    }
     v.text("Name", RIGHT_X, 115., 15., BLUE);
     v.text("Car", car_x, 115., 15., BLUE);
     // Headings centre over their columns and explain them on hover.

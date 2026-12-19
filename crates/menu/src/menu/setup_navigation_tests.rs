@@ -224,6 +224,40 @@ fn multiplayer_uses_tabbed_tracks_and_open_slots_with_lobby_actions() {
 }
 
 #[test]
+fn setup_buttons_leave_the_track_footer_clear_even_with_too_many_drivers() {
+    let mut app = app(1);
+    {
+        let mut menu = app.world_mut().resource_mut::<Menu>();
+        menu.roster = (0..7).collect();
+        menu.catalog.tracks[0].ai_route = false;
+        menu.dirty = true;
+    }
+    app.update();
+    let menu = app.world().resource::<Menu>();
+    let [left, _, width, _] = ComponentFocus::Track.bounds_in(menu);
+    let buttons: Vec<_> = menu
+        .setup_actions
+        .iter()
+        .filter(|c| matches!(c.action, Action::RaceSetups(_)))
+        .collect();
+    assert_eq!(buttons.len(), 2);
+    assert!(buttons.iter().all(|c| c.rect[0] >= left + width));
+
+    let labels: Vec<_> = app
+        .world_mut()
+        .query::<(&Text, &Node)>()
+        .iter(app.world())
+        .map(|(text, node)| (text.0.as_str(), node.left))
+        .collect();
+    assert!(labels.contains(&("Drivers (7/6) · Remove 1", px(RIGHT_X))));
+    assert!(
+        labels
+            .iter()
+            .any(|(label, _)| label.starts_with("No AI route:"))
+    );
+}
+
+#[test]
 fn extended_grid_lives_in_drivers_and_updates_capacity_and_saved_settings() {
     let fixture = test_fixture::Fixture::new();
     let path = fixture.0.join("grid-settings.json");
