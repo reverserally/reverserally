@@ -765,7 +765,7 @@ impl Editor {
     }
     /// Saves chase framing changed during a race for the next one.
     pub fn remember_chase_camera(&mut self, chase: crate::camera::Chase) {
-        if !self.remembers_camera() {
+        if !self.saved.camera.remember_adjustments || !self.remembers_camera() {
             return;
         }
         self.remember_value("/camera/view_height", json!(chase.view_height));
